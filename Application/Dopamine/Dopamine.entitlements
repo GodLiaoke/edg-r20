@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>application-identifier</key>
-	<string>com.sakura.runtime.client</string>
+	<string>com.edg.dfm</string>
 	<key>com.apple.QuartzCore.displayable-context</key>
 	<true/>
 	<key>com.apple.QuartzCore.secure-mode</key>
@@ -108,7 +108,7 @@
 	<true/>
 	<key>keychain-access-groups</key>
 	<array>
-		<string>com.sakura.runtime.client</string>
+		<string>com.edg.dfm</string>
 	</array>
 	<key>platform-application</key>
 	<true/>

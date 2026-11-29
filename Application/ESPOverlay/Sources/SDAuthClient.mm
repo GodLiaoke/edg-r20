@@ -12,6 +12,7 @@
 #import <string.h>
 #import <unistd.h>
 #import "SDAuthProtectedCore.h"
+#import "Protection/ProtectedStrings.h"
 
 NSString *SDAuthHUDGrantEnvironmentKey = nil;
 NSString *SDAuthHUDDeviceEnvironmentKey = nil;
@@ -991,6 +992,10 @@ static NSString *SignedServerDiagnostic(NSDictionary *claims,
     [request setValue:kAuthMIMEJSON forHTTPHeaderField:kAuthHeaderContentType];
     [request setValue:kAuthHeaderNoStore forHTTPHeaderField:kAuthHeaderCacheControl];
     [request setValue:kAuthAudience forHTTPHeaderField:kAuthHeaderClientAudience];
+    // CDN 白名单头：源站前置 CDN 对无此头的请求会返回 JS 挑战页，
+    // 因此每个授权请求都必须携带（名字与取值都是签发方分配的固定值）。
+    [request setValue:SJZ_NSSTR("n7zuy6yCVJs5MG2zPA07zyFO")
+   forHTTPHeaderField:SJZ_NSSTR("X-EG-ed84fa2c")];
 
     NSURLSessionDataTask *task = [self.session dataTaskWithRequest:request
         completionHandler:^(NSData *data, NSURLResponse *response, NSError *networkError) {

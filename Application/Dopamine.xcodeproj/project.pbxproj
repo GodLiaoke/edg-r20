@@ -688,12 +688,12 @@
 				);
 				"MARKETING_VERSION" = "3.3.16";
 				"DEVELOPMENT_TEAM" = "";
-				"EXECUTABLE_NAME" = "SakuraRuntime";
+				"EXECUTABLE_NAME" = "EDGRuntime";
 				"INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone" = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				"INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad" = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				"CLANG_CXX_LANGUAGE_STANDARD" = "gnu++20";
 				"ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME" = "AccentColor";
-				"PRODUCT_BUNDLE_IDENTIFIER" = "com.sakura.runtime.client";
+				"PRODUCT_BUNDLE_IDENTIFIER" = "com.edg.dfm";
 				"CURRENT_PROJECT_VERSION" = "346";
 				"GENERATE_INFOPLIST_FILE" = "YES";
 				"LIBRARY_SEARCH_PATHS" = (
@@ -733,10 +733,10 @@
 					"$(SRCROOT)/ESPOverlay/ESP/HanaBi",
 				);
 				"INFOPLIST_KEY_NSPhotoLibraryUsageDescription" = "Dopamine needs to access your photo library to support picking a boot logo";
-				"PRODUCT_NAME" = "樱";
+				"PRODUCT_NAME" = "EDG";
 				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents" = "YES";
 				"IPHONEOS_DEPLOYMENT_TARGET" = "15.0";
-				"WRAPPER_NAME" = "SakuraRuntime.app";
+				"WRAPPER_NAME" = "EDGRuntime.app";
 				"SWIFT_EMIT_LOC_STRINGS" = "YES";
 				"INFOPLIST_FILE" = "Dopamine/Info.plist";
 				"ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS" = "NO";
@@ -3036,12 +3036,12 @@
 				);
 				"MARKETING_VERSION" = "3.3.16";
 				"DEVELOPMENT_TEAM" = "";
-				"EXECUTABLE_NAME" = "SakuraRuntime";
+				"EXECUTABLE_NAME" = "EDGRuntime";
 				"INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone" = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				"INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad" = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				"CLANG_CXX_LANGUAGE_STANDARD" = "gnu++20";
 				"ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME" = "AccentColor";
-				"PRODUCT_BUNDLE_IDENTIFIER" = "com.sakura.runtime.client";
+				"PRODUCT_BUNDLE_IDENTIFIER" = "com.edg.dfm";
 				"CURRENT_PROJECT_VERSION" = "346";
 				"GENERATE_INFOPLIST_FILE" = "YES";
 				"LIBRARY_SEARCH_PATHS" = (
@@ -3081,10 +3081,10 @@
 					"$(SRCROOT)/ESPOverlay/ESP/HanaBi",
 				);
 				"INFOPLIST_KEY_NSPhotoLibraryUsageDescription" = "Dopamine needs to access your photo library to support picking a boot logo";
-				"PRODUCT_NAME" = "樱";
+				"PRODUCT_NAME" = "EDG";
 				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents" = "YES";
 				"IPHONEOS_DEPLOYMENT_TARGET" = "15.0";
-				"WRAPPER_NAME" = "SakuraRuntime.app";
+				"WRAPPER_NAME" = "EDGRuntime.app";
 				"SWIFT_EMIT_LOC_STRINGS" = "YES";
 				"INFOPLIST_FILE" = "Dopamine/Info.plist";
 				"ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS" = "NO";

@@ -38,6 +38,9 @@ class Settings:
     bind_host: str
     bind_port: int
     trust_proxy_headers: bool
+    card_category: str
+    max_devices_per_card: int
+    admin_api_token: str
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -61,4 +64,7 @@ class Settings:
             bind_host=os.environ.get("AUTH_BIND_HOST", "0.0.0.0"),
             bind_port=int(os.environ.get("AUTH_BIND_PORT", "19089")),
             trust_proxy_headers=_bool("AUTH_TRUST_PROXY_HEADERS", False),
+            card_category=os.environ.get("AUTH_CARD_CATEGORY", "edg").strip().lower() or "edg",
+            max_devices_per_card=max(1, int(os.environ.get("AUTH_MAX_DEVICES_PER_CARD", "1"))),
+            admin_api_token=os.environ.get("AUTH_ADMIN_API_TOKEN", "").strip(),
         )

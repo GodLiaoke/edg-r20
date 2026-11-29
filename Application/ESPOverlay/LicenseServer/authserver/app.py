@@ -21,6 +21,7 @@ from pydantic import BaseModel, Field
 
 from .config import Settings
 from .database import Database
+from . import mysql_bridge
 from .security import (ResponseSigner, keyed_hash, mask_license_code,
                        new_token, normalize_license_code, verify_password)
 
@@ -311,8 +312,53 @@ def active_device_or_error(conn: sqlite3.Connection, device_id: int,
 @app.get("/v1/status")
 async def status(request: Request):
     return signed_response(request_id(request), ok=True, code="OK", message="在线",
-                           data={"service": "esp-auth", "version": "1.0.0",
+                           data={"service": "edg-auth", "version": "1.0.0",
                                  "kid": signer.kid})
+
+
+@app.post("/v1/admin/build")
+async def register_build_endpoint(request: Request):
+    """CI hook: register the exact Mach-O digest produced by a build.
+
+    Without a matching active row every activation is rejected with
+    BUILD_REJECTED, so the build pipeline calls this right after packaging.
+    """
+    if not settings.admin_api_token:
+        raise APIError(404, "NOT_FOUND", "接口未启用")
+    if not hmac.compare_digest(request.headers.get("x-edg-admin-token", ""),
+                               settings.admin_api_token):
+        raise APIError(403, "ADMIN_FORBIDDEN", "管理令牌无效")
+    try:
+        body = await request.json()
+    except Exception:
+        raise APIError(400, "INVALID_REQUEST", "请求格式错误")
+    if not isinstance(body, dict):
+        raise APIError(400, "INVALID_REQUEST", "请求格式错误")
+    app_id = str(body.get("app_id", "")).strip()[:128]
+    version = str(body.get("version", "")).strip()[:32]
+    build = str(body.get("build", "")).strip()[:32]
+    binary_hash = str(body.get("binary_hash", "")).strip().lower()[:128]
+    if not app_id or not version or not build or len(binary_hash) < 16:
+        raise APIError(400, "INVALID_REQUEST", "缺少字段")
+    now = now_ts()
+    with db.transaction(immediate=True) as conn:
+        conn.execute(
+            """UPDATE app_builds SET active=0
+               WHERE app_id=? AND version=? AND build=? AND active<>0""",
+            (app_id, version, build))
+        conn.execute(
+            """INSERT INTO app_builds(app_id,version,build,binary_hash,active,created_at)
+               VALUES(?,?,?,?,1,?)
+               ON CONFLICT(app_id,version,build,binary_hash) DO UPDATE SET
+                 active=1, created_at=excluded.created_at""",
+            (app_id, version, build, binary_hash, now))
+        row = conn.execute(
+            """SELECT * FROM app_builds WHERE app_id=? AND version=? AND build=?
+               AND binary_hash=?""", (app_id, version, build, binary_hash)).fetchone()
+    return JSONResponse({"ok": True, "id": row["id"], "app_id": app_id,
+                         "version": version, "build": build,
+                         "binary_hash": binary_hash, "active": bool(row["active"])},
+                        headers={"Cache-Control": "no-store"})
 
 
 @app.post("/v1/activate")
@@ -342,6 +388,22 @@ async def activate(body: ActivateRequest, request: Request):
                                              body.nonce, body.client_time)
         license_row = conn.execute("SELECT * FROM licenses WHERE code_hash=?",
                                    (license_hash,)).fetchone()
+        if not license_row:
+            # Card inventory lives in the PHP card system (MySQL `cards`).
+            # Mirror the code on first use so revocation/expiry stay auditable
+            # in this service while issuance stays in one place.
+            try:
+                license_row = mysql_bridge.claim(
+                    conn, normalized,
+                    keyed_hash=lambda: keyed_hash(settings.token_pepper,
+                                                  "license", normalized),
+                    category=settings.card_category,
+                    max_devices=settings.max_devices_per_card)
+            except mysql_bridge.BridgeError as exc:
+                logger.error("CARD_BRIDGE_FAILED %s", exc)
+                audit("activate", False, request, req_id,
+                      detail="card-bridge-failed", conn=conn)
+                raise APIError(503, "CARD_SERVICE_UNAVAILABLE", "卡密服务暂不可用")
         if not license_row:
             audit("activate", False, request, req_id, detail="license-not-found", conn=conn)
             raise APIError(403, "LICENSE_NOT_FOUND", "激活码不存在")

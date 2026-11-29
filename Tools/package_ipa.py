@@ -23,7 +23,7 @@ app = (
 output = (
     Path(sys.argv[2]).resolve()
     if len(sys.argv) > 2
-    else root / "樱-R20-Transport.ipa"
+    else root / "EDG-R20.ipa"
 )
 ldid = Path(os.environ.get("SAKURA_LDID", str(root.parent / "Tools/ldid"))).resolve()
 entitlements = root / "Application/Dopamine/Dopamine.entitlements"
@@ -58,10 +58,10 @@ with tempfile.TemporaryDirectory(prefix="sakura-r20-package-", dir=build_root) a
 
     info = plistlib.loads((destination / "Info.plist").read_bytes())
     executable = info["CFBundleExecutable"]
-    assert executable == "SakuraRuntime"
-    assert info["CFBundleIdentifier"] == "com.sakura.runtime.client"
-    assert info["CFBundleDisplayName"] == "樱"
-    assert info["CFBundleName"] == "樱"
+    assert executable == "EDGRuntime"
+    assert info["CFBundleIdentifier"] == "com.edg.dfm"
+    assert info["CFBundleDisplayName"] == "EDG"
+    assert info["CFBundleName"] == "EDG"
     assert info["CFBundleShortVersionString"] == "3.3.16"
     assert info["CFBundleVersion"] == "346"
 
@@ -79,7 +79,7 @@ with tempfile.TemporaryDirectory(prefix="sakura-r20-package-", dir=build_root) a
     )
 
     blocked_name = re.compile(
-        r"dopamine|esponlypuretrolllive|libjailbreak|libroot|libkrw|roothide|"
+        r"dopamine|esponlypuretrolllive|sakura|libjailbreak|libroot|libkrw|roothide|"
         r"(?:^|/)kfd(?:\\.|/)|palera1n|bootstrap_|basebin|hikari|exploit_server",
         re.IGNORECASE,
     )
@@ -87,7 +87,7 @@ with tempfile.TemporaryDirectory(prefix="sakura-r20-package-", dir=build_root) a
         assert archive.testzip() is None
         packed_info = plistlib.loads(archive.read("Payload/SakuraRuntime.app/Info.plist"))
         assert packed_info["CFBundleIdentifier"] == "com.sakura.runtime.client"
-        assert archive.getinfo("Payload/SakuraRuntime.app/SakuraRuntime").file_size > 1_000_000
+        assert archive.getinfo("Payload/EDGRuntime.app/EDGRuntime").file_size > 1_000_000
         blocked = [name for name in archive.namelist() if blocked_name.search(name)]
         if blocked:
             raise SystemExit("blocked transport names remain: " + ", ".join(blocked[:20]))

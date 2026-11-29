@@ -87,8 +87,8 @@ AFTER_DEPS_REQUIRED = [
     "Packages/libkrw-provider/libkrw-dopamine.deb",
 ]
 
-APP_IDENTIFIER = "com.sakura.runtime.client"
-APP_EXECUTABLE = "SakuraRuntime"
+APP_IDENTIFIER = "com.edg.dfm"
+APP_EXECUTABLE = "EDGRuntime"
 
 
 def check_plists() -> list[str]:
@@ -99,14 +99,14 @@ def check_plists() -> list[str]:
     if source.get("CFBundleExecutable") != "ESPOnlyPureTrollLive":
         problems.append(
             "Application/ESPOverlay/Info.plist: CFBundleExecutable="
-            f"{source.get('CFBundleExecutable')!r}, expected ESPOnlyPureTrollLive"
+            f"{source.get('CFBundleExecutable')!r}, expected EDGRuntime"
         )
     pbx = (ROOT / "Application/Dopamine.xcodeproj/project.pbxproj").read_text(
         encoding="utf-8", errors="replace"
     )
     if f'"EXECUTABLE_NAME" = "{APP_EXECUTABLE}"' not in pbx:
         problems.append(
-            "project.pbxproj: EXECUTABLE_NAME is not SakuraRuntime, packaged IPA "
+            "project.pbxproj: EXECUTABLE_NAME is not EDGRuntime, packaged IPA "
             "identity checks will fail"
         )
     if APP_IDENTIFIER not in pbx:

@@ -5,18 +5,18 @@
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDisplayName</key>
-	<string>樱</string>
+	<string>EDG</string>
 	<key>CFBundleName</key>
-	<string>樱</string>
+	<string>EDG</string>
 	<key>DopamineCoreVersion</key>
 	<string>3.0.12</string>
 	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<true/>
-	<key>SakuraBuild</key>
-	<string>sakura-hanabi-roothide-r20-transport</string>
-	<key>SakuraHanaBiCommit</key>
+	<key>EDGBuild</key>
+	<string>edg-roothide-r20-transport</string>
+	<key>EDGHanaBiCommit</key>
 	<string>1eb768cd04c3a4b5dd5b9a4f13b51052d4a713df</string>
-	<key>SakuraRootHideVersion</key>
+	<key>EDGRootHideVersion</key>
 	<string>3.0.12-29</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>

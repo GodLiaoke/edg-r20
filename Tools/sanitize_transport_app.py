@@ -11,9 +11,9 @@ import subprocess
 from pathlib import Path
 
 
-APP_EXECUTABLE = "SakuraRuntime"
-APP_IDENTIFIER = "com.sakura.runtime.client"
-APP_WRAPPER = "SakuraRuntime.app"
+APP_EXECUTABLE = "EDGRuntime"
+APP_IDENTIFIER = "com.edg.dfm"
+APP_WRAPPER = "EDGRuntime.app"
 
 RESOURCE_RENAMES = {
     "bootstrap_1800.tar.zst": "runtime01.dat",
@@ -276,7 +276,7 @@ def prepare(source: Path, destination: Path, ldid: Path, entitlements: Path) -> 
     info["CFBundleExecutable"] = APP_EXECUTABLE
     info["CFBundleShortVersionString"] = "3.3.16"
     info["CFBundleVersion"] = "346"
-    info["SakuraBuild"] = "sakura-hanabi-roothide-r20-transport"
+    info["EDGBuild"] = "edg-roothide-r20-transport"
     info_path.write_bytes(plistlib.dumps(info, fmt=plistlib.FMT_BINARY))
 
     rename_required(destination, RESOURCE_RENAMES)

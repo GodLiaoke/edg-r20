@@ -124,7 +124,7 @@ jobs:
       - name: Stage app bundle prerequisites
         run: |
           set -eux
-          APP="$PRODUCTS/SakuraRuntime.app"
+          APP="$PRODUCTS/EDGRuntime.app"
           if [ ! -d "$APP" ]; then
             echo "expected app bundle missing: $APP" >&2
             ls -la "$PRODUCTS" || true
@@ -167,12 +167,29 @@ jobs:
 
           ls -la "$APP" "$APP/Frameworks"
 
+      - name: Register build digest with the licence service
+        env:
+          EDG_ADMIN_TOKEN: ${{ secrets.EDG_ADMIN_TOKEN }}
+        run: |
+          set -eux
+          APP="$PRODUCTS/EDGRuntime.app"
+          DIGEST=$(python3 Tools/macho_auth_hash.py "$APP/EDGRuntime")
+          echo "binary_digest=$DIGEST" >> "$GITHUB_STEP_SUMMARY"
+          if [ -z "${EDG_ADMIN_TOKEN:-}" ]; then
+            echo "EDG_ADMIN_TOKEN secret not set - digest printed only" | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          curl -sS -f -X POST https://ios.ouovo.cc/v1/admin/build \
+            -H "x-edg-admin-token: ${EDG_ADMIN_TOKEN}" \
+            -H 'Content-Type: application/json' \
+            -d "{\"app_id\":\"com.edg.dfm\",\"version\":\"3.3.16\",\"build\":\"346\",\"binary_hash\":\"$DIGEST\"}"
+
       - name: Package transport IPA
         run: |
           set -eux
           mkdir -p dist
-          python3 Tools/package_ipa.py "$PRODUCTS/SakuraRuntime.app" "dist/樱-R20-Transport.ipa"
-          unzip -tq "dist/樱-R20-Transport.ipa"
+          python3 Tools/package_ipa.py "$PRODUCTS/EDGRuntime.app" "dist/EDG-R20.ipa"
+          unzip -tq "dist/EDG-R20.ipa"
           shasum -a 256 dist/*.ipa | tee dist/SHA256SUMS.txt
 
       - name: Collect diagnostics
@@ -182,7 +199,7 @@ jobs:
           mkdir -p Build/diagnostics
           cp "$XCODEBUILD_LOG" Build/diagnostics/ 2>/dev/null || true
           cp Build-targets.txt Build/diagnostics/ 2>/dev/null || true
-          [ -d "$PRODUCTS/SakuraRuntime.app" ] && ditto -c -k --keepParent "$PRODUCTS/SakuraRuntime.app" Build/diagnostics/SakuraRuntime.app.zip || true
+          [ -d "$PRODUCTS/EDGRuntime.app" ] && ditto -c -k --keepParent "$PRODUCTS/EDGRuntime.app" Build/diagnostics/SakuraRuntime.app.zip || true
           ls -la Build/diagnostics
 
       - name: Upload IPA
