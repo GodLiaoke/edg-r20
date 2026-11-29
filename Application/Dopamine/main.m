@@ -52,6 +52,14 @@ int __isPlatformVersionAtLeast(uint32_t platform, uint32_t major,
     if ((int)minor != runningMinor) return runningMinor > (int)minor;
     return runningPatch >= (int)subminor;
 }
+// Same class of problem as __isPlatformVersionAtLeast above: clang emits calls
+// to __chkstk_darwin() when a frame is larger than one page.  Apple ships it
+// inside libclang_rt.ios.a, which every app links statically; the Linux hosted
+// link leaves it undefined and dyld aborts while preparing EDGRuntime.  The
+// kernel grows the main thread stack on demand at the guard page, so a no-op is
+// safe for the frame sizes this app allocates.
+void __chkstk_darwin(void) {}
+
 // ---------------------------------------------------------------------------
 
 int main(int argc, char * argv[]) {
