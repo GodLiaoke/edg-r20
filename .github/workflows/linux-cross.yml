@@ -19,7 +19,7 @@ on:
       stage:
         description: 'build stage to run'
         type: choice
-        options: [all, deps, roothider, frameworks, app]
+        options: [all, deps, roothider, libjailbreak, frameworks, app]
         default: all
       jobs:
         description: 'parallel compile jobs'
@@ -28,12 +28,8 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/linux-cross.yml'
-      - 'Tools/build_linux.py'
-      - 'Tools/package_linux.py'
-      - 'Tools/macho_edit.py'
-      - 'Tools/xcodeproj_sources.py'
-      - 'Tools/prepare_dependencies.py'
-      - 'Tools/linux_assets/**'
+      - 'Tools/**'
+      - 'Application/**'
       - 'LINUX-CROSS.md'
 
 permissions:
@@ -105,10 +101,12 @@ jobs:
           ls "$SDK/usr/lib/libSystem.tbd" "$SDK/System/Library/Frameworks/UIKit.framework" >/dev/null
 
       - name: Stage upstream runtime dependencies
+        env:
+          SAKURA_LDID: ${{ env.LDID }}
+          R20_SKIP_MEMORY_RUNTIME: '1'
         run: |
           set -eux
           python3 Tools/prepare_dependencies.py
-          python3 Tools/ci_preflight.py --after-deps || true
           ls BaseBin/.build
           ls BaseBin/.include | head
 
@@ -126,6 +124,8 @@ jobs:
           PY
 
       - name: Compile
+        env:
+          SAKURA_LDID: ${{ env.LDID }}
         run: |
           set -eux
           python3 Tools/build_linux.py \
