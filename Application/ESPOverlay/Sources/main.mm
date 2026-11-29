@@ -109,10 +109,24 @@ static int RunHUDPlugin(void) {
     if (kernelPath.length == 0 && [DSSession requiresKernelCacheForCurrentOS]) {
         kernelPath = [DSSession prepareKernelCachePath];
     }
-    if (![DSSession startWithKernelPath:kernelPath ?: @""] ||
-        !DSMemoryIsReady()) {
+    if (![DSSession startWithKernelPath:kernelPath ?: @""]) {
         SetNotifyState(kRuntimeBuildState, 0);
         SetNotifyState(kRuntimePIDState, 0);
+        return 70;
+    }
+    
+    // Poll for DSMemory readiness (100-500ms typical; timeout after 5 sec to avoid hang)
+    const int kDSMemoryReadyTimeoutMs = 5000;
+    const int kDSMemoryReadyPollMs = 100;
+    for (int elapsed = 0; elapsed < kDSMemoryReadyTimeoutMs; elapsed += kDSMemoryReadyPollMs) {
+        if (DSMemoryIsReady()) break;
+        usleep(kDSMemoryReadyPollMs * 1000);
+    }
+    if (!DSMemoryIsReady()) {
+        DSDiagnosticsLog("error", "DSMemory did not become ready after %dms", kDSMemoryReadyTimeoutMs);
+        SetNotifyState(kRuntimeBuildState, 0);
+        SetNotifyState(kRuntimePIDState, 0);
+        [DSSession shutdown];
         return 70;
     }
     SetNotifyState(kRuntimeDSReadyState, 1);

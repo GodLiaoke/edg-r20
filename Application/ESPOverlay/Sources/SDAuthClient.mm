@@ -1139,6 +1139,7 @@ BOOL SDAuthAuthorizeHUDFromEnvironmentBlocking(void) {
         dispatch_time(DISPATCH_TIME_NOW, 18 * NSEC_PER_SEC));
     if (waitResult != 0 || !authorized) {
         atomic_store_explicit(&gHUDGateOpen, false, memory_order_release);
+        PublishRuntimeState("com.cb.esponly.runtime.auth-ready", 0);
         return NO;
     }
     return SDAuthHUDGateIsOpen();
