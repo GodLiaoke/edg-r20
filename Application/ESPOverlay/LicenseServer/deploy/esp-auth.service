@@ -1,0 +1,21 @@
+[Unit]
+Description=ESP Only license and HUD authorization service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=esp-auth
+Group=esp-auth
+WorkingDirectory=/opt/esp-auth
+EnvironmentFile=/etc/esp-auth/esp-auth.env
+ExecStart=/opt/esp-auth/.venv/bin/python -m authserver.main
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=10
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

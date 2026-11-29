@@ -1,0 +1,16 @@
+flowchart LR
+  A[激活码输入] --> B[CanonicalLicenseCode]
+  B --> C[SDAuthProtectedCore
+运行时解码与自检]
+  C --> D[签名 HTTPS 授权请求]
+  D --> E[服务器卡密/设备/版本/摘要校验]
+  E --> F[ECDSA 签名响应]
+  F --> G[客户端验证 nonce/device/scope/time]
+  G --> H[Launcher 授权状态]
+  H --> I[HUD grant]
+  I --> J[HUD 子进程二次授权]
+  J --> K[心跳续期]
+  C -.-> L[DeClang/OLLVM 第一阶段]
+  L -.-> M[Hikari 第二阶段]
+  M -.-> N[Apple ABI 降级]
+  N -.-> O[只保护授权核心，不触碰 HUD/DS 热路径]

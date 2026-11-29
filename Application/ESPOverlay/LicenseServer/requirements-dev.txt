@@ -1,0 +1,5 @@
+-r requirements.txt
+# Starlette 0.27's TestClient still passes the ASGI `app=` argument that was
+# removed in httpx 0.28. Keep the regression runner on the compatible line.
+httpx==0.24.1
+pytest==8.4.1

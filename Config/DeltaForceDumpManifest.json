@@ -1,0 +1,1613 @@
+{
+  "source": "/Users/caibai/Downloads/DeltaForce_UEDump-1",
+  "source_kind": "directory",
+  "member_set_sha256": "2eeae3049de93c313ed187b3a03c60112e88575a06e67e2fe5ef8b7f35df6473",
+  "member_sha256": {
+    "AIOHeader.hpp": "ff9437fbe6097036f2d19098da0ecb5cf0961e004c6db08f33b19dabc0a365ad",
+    "Logs.txt": "ae3ef7fde5636e8a95406f2b9bdc3e4bd0867b6bae9b14f850896f0b1ec417c1",
+    "Objects.txt": "5c25e71e8801e79ae76243e08c2160ce1e6429fb2daa679456f9613cd5fcabf9",
+    "Offsets.hpp": "7a20c7b46992aa257cd99fb901ce468a932a7b9498c3892baf94f3f5228ef192",
+    "script.json": "e07b0def6e7fbbb2de7014d4dda69e595a9052e96f21e39a957c5e3b3ab31a3b"
+  },
+  "fields": [
+    {
+      "name": "Global::GWorld",
+      "value": 395003104,
+      "hex": "0x178b44e0",
+      "source": "Offsets.hpp UEPointers::World=0x1178b44e0; RVA=VM-0x100000000"
+    },
+    {
+      "name": "Global::FNamePool",
+      "value": 389510848,
+      "hex": "0x173776c0",
+      "source": "Offsets.hpp UEPointers::Names=0x1173776c0; RVA=VM-0x100000000"
+    },
+    {
+      "name": "Global::UObjectArray",
+      "value": 393877432,
+      "hex": "0x177a17b8",
+      "source": "Offsets.hpp UEPointers::UObjectArray=0x1177a17b8; RVA=VM-0x100000000"
+    },
+    {
+      "name": "Global::ObjObjects",
+      "value": 393877448,
+      "hex": "0x177a17c8",
+      "source": "Offsets.hpp UEPointers::ObjObjects=0x1177a17c8; RVA=VM-0x100000000"
+    },
+    {
+      "name": "Global::PersistentLevel",
+      "value": 248,
+      "hex": "0xf8",
+      "source": "UWorld struct * PersistentLevel; // 0xF8(0x8)",
+      "field_size": 8
+    },
+    {
+      "name": "Global::GameInstanceRoot",
+      "value": 400,
+      "hex": "0x190",
+      "source": "UWorld struct * OwningGameInstance; // 0x190(0x8)",
+      "field_size": 8
+    },
+    {
+      "name": "Global::LocalPlayers",
+      "value": 56,
+      "hex": "0x38",
+      "source": "UGameInstance struct TArray<None> LocalPlayers; // 0x38(0x10)",
+      "field_size": 16
+    },
+    {
+      "name": "Global::LocalPlayerController",
+      "value": 48,
+      "hex": "0x30",
+      "source": "UPlayer struct * PlayerController; // 0x30(0x8)",
+      "field_size": 8
+    },
+    {
+      "name": "Global::PlayerCameraManager",
+      "value": 1032,
+      "hex": "0x408",
+      "source": "APlayerController struct * PlayerCameraManager; // 0x408(0x8)",
+      "field_size": 8
+    },
+    {
+      "name": "Global::AcknowledgedPawn",
+      "value": 1008,
+      "hex": "0x3f0",
+      "source": "APlayerController struct * AcknowledgedPawn; // 0x3F0(0x8)",
+      "field_size": 8
+    },
+    {
+      "name": "NativeAim::Root0",
+      "value": 6024,
+      "hex": "0x1788",
+      "source": "Podcasts-KFD-Stability-Guarded-2026-09-30 NativeAim Root0"
+    },
+    {
+      "name": "NativeAim::Root1",
+      "value": 5592,
+      "hex": "0x15d8",
+      "source": "Podcasts-KFD-Stability-Guarded-2026-09-30 NativeAim Root1"
+    },
+    {
+      "name": "NativeAim::Root2",
+      "value": 1344,
+      "hex": "0x540",
+      "source": "Podcasts-KFD-Stability-Guarded-2026-09-30 NativeAim Root2"
+    },
+    {
+      "name": "NativeAim::FireAimAssistor",
+      "value": 176,
+      "hex": "0xb0",
+      "source": "Podcasts-KFD-Stability-Guarded-2026-09-30 NativeAim FireAimAssistor"
+    },
+    {
+      "name": "NativeAim::VTable",
+      "value": 0,
+      "hex": "0x0",
+      "source": "Podcasts-KFD-Stability-Guarded-2026-09-30 NativeAim VTable"
+    },
+    {
+      "name": "NativeAim::Fov",
+      "value": 112,
+      "hex": "0x70",
+      "source": "Podcasts-KFD-Stability-Guarded-2026-09-30 NativeAim Fov"
+    },
+    {
+      "name": "NativeAim::AimParams",
+      "value": 720,
+      "hex": "0x2d0",
+      "source": "Podcasts-KFD-Stability-Guarded-2026-09-30 NativeAim AimParams"
+    },
+    {
+      "name": "FNamePool::BlocksBit",
+      "value": 18,
+      "hex": "0x12",
+      "source": "Offsets.hpp FNamePool::BlocksBit"
+    },
+    {
+      "name": "FNamePool::BlocksOff",
+      "value": 200,
+      "hex": "0xc8",
+      "source": "Offsets.hpp FNamePool::BlocksOff"
+    },
+    {
+      "name": "FNamePool::Stride",
+      "value": 2,
+      "hex": "0x2",
+      "source": "Offsets.hpp FNamePool::Stride"
+    },
+    {
+      "name": "FNamePoolEntry::Header",
+      "value": 0,
+      "hex": "0x0",
+      "source": "Offsets.hpp FNamePoolEntry::Header"
+    },
+    {
+      "name": "UObject::ClassPrivate",
+      "value": 8,
+      "hex": "0x8",
+      "source": "Offsets.hpp UObject::ClassPrivate"
+    },
+    {
+      "name": "UObject::OuterPrivate",
+      "value": 16,
+      "hex": "0x10",
+      "source": "Offsets.hpp UObject::OuterPrivate"
+    },
+    {
+      "name": "UObject::NamePrivate",
+      "value": 28,
+      "hex": "0x1c",
+      "source": "Offsets.hpp UObject::NamePrivate"
+    },
+    {
+      "name": "UObject::InternalIndex",
+      "value": 36,
+      "hex": "0x24",
+      "source": "Offsets.hpp UObject::InternalIndex"
+    },
+    {
+      "name": "UObjectIndex::GPWeaponBulletBaseClass",
+      "value": 1309,
+      "hex": "0x51d",
+      "source": "Objects.txt GPWeaponRuntime.GPWeaponBulletBase"
+    },
+    {
+      "name": "UObjectIndex::GPWeaponBulletProjectileClass",
+      "value": 1313,
+      "hex": "0x521",
+      "source": "Objects.txt GPWeaponRuntime.GPWeaponBulletProjectile"
+    },
+    {
+      "name": "UObjectIndex::GPWeaponBulletPhysicsSimulateClass",
+      "value": 1314,
+      "hex": "0x522",
+      "source": "Objects.txt GPWeaponRuntime.GPWeaponBulletPhysicsSimulate"
+    },
+    {
+      "name": "UObjectIndex::WeaponBulletPhysicsSimulateClass",
+      "value": 2644,
+      "hex": "0xa54",
+      "source": "Objects.txt GPGameplay.WeaponBulletPhysicsSimulate"
+    },
+    {
+      "name": "UObjectIndex::WeaponPhysicsBulletRealBPClass",
+      "value": 85037,
+      "hex": "0x14c2d",
+      "source": "Objects.txt WeaponPhysicsBulletReal_BP.WeaponPhysicsBulletReal_BP_C"
+    },
+    {
+      "name": "UObjectIndex::WeaponPhysicsBulletReal3PBPClass",
+      "value": 85050,
+      "hex": "0x14c3a",
+      "source": "Objects.txt WeaponPhysicsBulletReal_BP_3P.WeaponPhysicsBulletReal_BP_3p_C"
+    },
+    {
+      "name": "UObjectIndex::InteractorBaseClass",
+      "value": 6080,
+      "hex": "0x17c0",
+      "source": "Objects.txt DFMGameplay.InteractorBase"
+    },
+    {
+      "name": "UObjectIndex::InteractorSingleItemContainerClass",
+      "value": 6790,
+      "hex": "0x1a86",
+      "source": "Objects.txt DFMGameplay.Interactor_SingleItemContainer"
+    },
+    {
+      "name": "UObjectIndex::InventoryPickupContainerClass",
+      "value": 7057,
+      "hex": "0x1b91",
+      "source": "Objects.txt DFMGameplay.InventoryPickup_Container"
+    },
+    {
+      "name": "UObjectIndex::InventoryPickupDeadBodyClass",
+      "value": 7058,
+      "hex": "0x1b92",
+      "source": "Objects.txt DFMGameplay.InventoryPickup_DeadBody"
+    },
+    {
+      "name": "UObjectIndex::InventoryPickupDeadBodyQuestClass",
+      "value": 7059,
+      "hex": "0x1b93",
+      "source": "Objects.txt DFMGameplay.InventoryPickup_DeadBodyQuest"
+    },
+    {
+      "name": "UObjectIndex::InventoryPickupOpenBoxClass",
+      "value": 7061,
+      "hex": "0x1b95",
+      "source": "Objects.txt DFMGameplay.InventoryPickup_OpenBox"
+    },
+    {
+      "name": "UObjectIndex::InventoryPickupDeadBodySpecialEffectClass",
+      "value": 7479,
+      "hex": "0x1d37",
+      "source": "Objects.txt DFMGameplay.InventoryPickup_DeadBodyWithSpecialEffect"
+    },
+    {
+      "name": "UObjectIndex::InventoryPickupJailBreakDeadBodyClass",
+      "value": 7483,
+      "hex": "0x1d3b",
+      "source": "Objects.txt DFMGameplay.InventoryPickup_JailBreakDeadBody"
+    },
+    {
+      "name": "TUObjectArray::Objects",
+      "value": 16,
+      "hex": "0x10",
+      "source": "Offsets.hpp TUObjectArray::Objects"
+    },
+    {
+      "name": "TUObjectArray::NumElements",
+      "value": 4,
+      "hex": "0x4",
+      "source": "Offsets.hpp TUObjectArray::NumElements"
+    },
+    {
+      "name": "TUObjectArray::NumElementsPerChunk",
+      "value": 65536,
+      "hex": "0x10000",
+      "source": "Offsets.hpp TUObjectArray::NumElementsPerChunk"
+    },
+    {
+      "name": "FUObjectItem::Object",
+      "value": 0,
+      "hex": "0x0",
+      "source": "Offsets.hpp FUObjectItem::Object"
+    },
+    {
+      "name": "FUObjectItem::Size",
+      "value": 24,
+      "hex": "0x18",
+      "source": "Offsets.hpp FUObjectItem::Size"
+    },
+    {
+      "name": "UStruct::SuperStruct",
+      "value": 64,
+      "hex": "0x40",
+      "source": "Offsets.hpp UStruct::SuperStruct"
+    },
+    {
+      "name": "UWorld::NetDriver",
+      "value": 48,
+      "hex": "0x30",
+      "source": "UWorld struct * NetDriver; // 0x30(0x8)",
+      "field_size": 8
+    },
+    {
+      "name": "UWorld::GameState",
+      "value": 320,
+      "hex": "0x140",
+      "source": "UWorld struct * GameState; // 0x140(0x8)",
+      "field_size": 8
+    },
+    {
+      "name": "UWorld::Levels",
+      "value": 344,
+      "hex": "0x158",
+      "source": "UWorld struct TArray<None> Levels; // 0x158(0x10)",
+      "field_size": 16
+    },
+    {
+      "name": "ULevel::ActorCluster",
+      "value": 200,
+      "hex": "0xc8",
+      "source": "ULevel struct * ActorCluster; // 0xC8(0x8)",
+      "field_size": 8
+    },
+    {
+      "name": "ULevelActorContainer::Actors",
+      "value": 40,
+      "hex": "0x28",
+      "source": "ULevelActorContainer struct TArray<None> Actors; // 0x28(0x10)",
+      "field_size": 16
+    },
+    {
+      "name": "ULevelActorContainer::ActorsCount",
+      "value": 48,
+      "hex": "0x30",
+      "source": "ULevelActorContainer::Actors + 8"
+    },
+    {
+      "name": "UNetDriver::ServerConnection",
+      "value": 152,
+      "hex": "0x98",
+      "source": "UNetDriver struct * ServerConnection; // 0x98(0x8)",
+      "field_size": 8
+    },
+    {
+      "name": "UNetConnection::PlayerController",
+      "value": 48,
+      "hex": "0x30",
+      "source": "UPlayer struct * PlayerController; // 0x30(0x8)",
+      "field_size": 8
+    },
+    {
+      "name": "AActor::Owner",
+      "value": 288,
+      "hex": "0x120",
+      "source": "AActor struct * Owner; // 0x120(0x8)",
+      "field_size": 8
+    },
+    {
+      "name": "AActor::Instigator",
+      "value": 360,
+      "hex": "0x168",
+      "source": "AActor struct * Instigator; // 0x168(0x8)",
+      "field_size": 8
+    },
+    {
+      "name": "AActor::RootComponent",
+      "value": 384,
+      "hex": "0x180",
+      "source": "AActor struct * RootComponent; // 0x180(0x8)",
+      "field_size": 8
+    },
+    {
+      "name": "APickupBase::InventoryGID",
+      "value": 4056,
+      "hex": "0xfd8",
+      "source": "APickupBase uint64_t InventoryGID; // 0xFD8(0x8)",
+      "field_size": 8
+    },
+    {
+      "name": "APickupBase::LDMaxDrawDistance",
+      "value": 4076,
+      "hex": "0xfec",
+      "source": "APickupBase float LDMaxDrawDistance; // 0xFEC(0x4)",
+      "field_size": 4
+    },
+    {
+      "name": "APickupBase::InventoryIdName",
+      "value": 4080,
+      "hex": "0xff0",
+      "source": "APickupBase struct FName InventoryIdName; // 0xFF0(0x8)",
+      "field_size": 8
+    },
+    {
+      "name": "APickupBase::InventoryType",
+      "value": 4088,
+      "hex": "0xff8",
+      "source": "APickupBase struct FNone* InventoryType; // 0xFF8(0x8)",
+      "field_size": 8
+    },
+    {
+      "name": "APickupBase::StackCount",
+      "value": 4096,
+      "hex": "0x1000",
+      "source": "APickupBase int32_t StackCount; // 0x1000(0x4)",
+      "field_size": 4
+    },
+    {
+      "name": "APickupBase::Durability",
+      "value": 4104,
+      "hex": "0x1008",
+      "source": "APickupBase int32_t Durability; // 0x1008(0x4)",
+      "field_size": 4
+    },
+    {
+      "name": "APickupBase::Priority",
+      "value": 4128,
+      "hex": "0x1020",
+      "source": "APickupBase int32_t Priority; // 0x1020(0x4)",
+      "field_size": 4
+    },
+    {
+      "name": "AInventoryPickup::GunDescInfo",
+      "value": 4256,
+      "hex": "0x10a0",
+      "source": "AInventoryPickup struct  GunDescInfo; // 0x10A0(0x150)",
+      "field_size": 336
+    },
+    {
+      "name": "AInventoryPickup::ModularWeaponDesc",
+      "value": 4592,
+      "hex": "0x11f0",
+      "source": "AInventoryPickup struct * ModularWeaponDesc; // 0x11F0(0x8)",
+      "field_size": 8
+    },
+    {
+      "name": "AInventoryPickup::AttachInfo",
+      "value": 4616,
+      "hex": "0x1208",
+      "source": "AInventoryPickup struct  AttachInfo; // 0x1208(0x28)",
+      "field_size": 40
+    },
+    {
+      "name": "AInventoryPickup::PickupItemInfo",
+      "value": 4672,
+      "hex": "0x1240",
+      "source": "AInventoryPickup struct  PickupItemInfo; // 0x1240(0x800)",
+      "field_size": 2048
+    },
+    {
+      "name": "AInventoryPickup::ArchiveInfo",
+      "value": 6720,
+      "hex": "0x1a40",
+      "source": "AInventoryPickup struct  ArchiveInfo; // 0x1A40(0x250)",
+      "field_size": 592
+    },
+    {
+      "name": "AInventoryPickup::ItemState",
+      "value": 7328,
+      "hex": "0x1ca0",
+      "source": "AInventoryPickup uint8_t ItemState; // 0x1CA0(0x1)",
+      "field_size": 1
+    },
+    {
+      "name": "AInventoryPickup::BigAreaName",
+      "value": 7344,
+      "hex": "0x1cb0",
+      "source": "AInventoryPickup struct FString BigAreaName; // 0x1CB0(0x10)",
+      "field_size": 16
+    },
+    {
+      "name": "AInventoryPickup::ContainerSpace",
+      "value": 7392,
+      "hex": "0x1ce0",
+      "source": "AInventoryPickup struct * ContainerSpace; // 0x1CE0(0x8)",
+      "field_size": 8
+    },
+    {
+      "name": "AInventoryPickup::bIsPickupContainer",
+      "value": 7608,
+      "hex": "0x1db8",
+      "source": "AInventoryPickup uint8_t bIsPickupContainer : 0; // 0x1DB8(0x1), Mask(0x0)",
+      "field_size": 1
+    },
+    {
+      "name": "AInventoryPickup::bIsSingleItem",
+      "value": 7609,
+      "hex": "0x1db9",
+      "source": "AInventoryPickup uint8_t bIsSingleItem : 0; // 0x1DB9(0x1), Mask(0x0)",
+      "field_size": 1
+    },
+    {
+      "name": "AInventoryPickup::bIsWeaponModule",
+      "value": 7610,
+      "hex": "0x1dba",
+      "source": "AInventoryPickup uint8_t bIsWeaponModule : 0; // 0x1DBA(0x1), Mask(0x0)",
+      "field_size": 1
+    },
+    {
+      "name": "AInventoryPickup::bIsOnlySingleItem",
+      "value": 7611,
+      "hex": "0x1dbb",
+      "source": "AInventoryPickup uint8_t bIsOnlySingleItem : 0; // 0x1DBB(0x1), Mask(0x0)",
+      "field_size": 1
+    },
+    {
+      "name": "FPickupAttachActorInfo::AttachActor",
+      "value": 0,
+      "hex": "0x0",
+      "source": "FPickupAttachActorInfo struct * AttachActor; // 0x0(0x8)",
+      "field_size": 8
+    },
+    {
+      "name": "FPickupAttachActorInfo::AttachComponent",
+      "value": 8,
+      "hex": "0x8",
+      "source": "FPickupAttachActorInfo struct * AttachComponent; // 0x8(0x8)",
+      "field_size": 8
+    },
+    {
+      "name": "FPickupAttachActorInfo::AttachSocketName",
+      "value": 16,
+      "hex": "0x10",
+      "source": "FPickupAttachActorInfo struct FName AttachSocketName; // 0x10(0x8)",
+      "field_size": 8
+    },
+    {
+      "name": "FPickupAttachActorInfo::RelativeLocation",
+      "value": 24,
+      "hex": "0x18",
+      "source": "FPickupAttachActorInfo struct  RelativeLocation; // 0x18(0xC)",
+      "field_size": 12
+    },
+    {
+      "name": "FInventoryItemInfo::ItemID",
+      "value": 16,
+      "hex": "0x10",
+      "source": "FInventoryItemInfo struct  ItemID; // 0x10(0x18)",
+      "field_size": 24
+    },
+    {
+      "name": "FInventoryItemInfo::ItemGid",
+      "value": 40,
+      "hex": "0x28",
+      "source": "FInventoryItemInfo uint64_t ItemGid; // 0x28(0x8)",
+      "field_size": 8
+    },
+    {
+      "name": "FInventoryItemInfo::ItemCount",
+      "value": 56,
+      "hex": "0x38",
+      "source": "FInventoryItemInfo int32_t ItemCount; // 0x38(0x4)",
+      "field_size": 4
+    },
+    {
+      "name": "FInventoryItemInfo::ItemDurability",
+      "value": 64,
+      "hex": "0x40",
+      "source": "FInventoryItemInfo float ItemDurability; // 0x40(0x4)",
+      "field_size": 4
+    },
+    {
+      "name": "FInventoryItemInfo::ArchiveInfo",
+      "value": 744,
+      "hex": "0x2e8",
+      "source": "FInventoryItemInfo struct  ArchiveInfo; // 0x2E8(0x250)",
+      "field_size": 592
+    },
+    {
+      "name": "FInventoryItemInfo::PokerTotalPrice",
+      "value": 1736,
+      "hex": "0x6c8",
+      "source": "FInventoryItemInfo int32_t PokerTotalPrice; // 0x6C8(0x4)",
+      "field_size": 4
+    },
+    {
+      "name": "FInventoryItemInfo::Coins",
+      "value": 1744,
+      "hex": "0x6d0",
+      "source": "FInventoryItemInfo int64_t Coins; // 0x6D0(0x8)",
+      "field_size": 8
+    },
+    {
+      "name": "FItemArchiveInfo::EquipmentValue",
+      "value": 576,
+      "hex": "0x240",
+      "source": "FItemArchiveInfo int64_t EquipmentValue; // 0x240(0x8)",
+      "field_size": 8
+    },
+    {
+      "name": "FPointDropItem::Rarity",
+      "value": 28,
+      "hex": "0x1c",
+      "source": "FPointDropItem uint32_t Rarity; // 0x1C(0x4)",
+      "field_size": 4
+    },
+    {
+      "name": "FPointDropItem::Price",
+      "value": 48,
+      "hex": "0x30",
+      "source": "FPointDropItem uint32_t Price; // 0x30(0x4)",
+      "field_size": 4
+    },
+    {
+      "name": "FPointDropItem::SellPrice",
+      "value": 52,
+      "hex": "0x34",
+      "source": "FPointDropItem uint32_t SellPrice; // 0x34(0x4)",
+      "field_size": 4
+    },
+    {
+      "name": "FItemID::Category",
+      "value": 0,
+      "hex": "0x0",
+      "source": "FItemID uint32_t Category; // 0x0(0x4)",
+      "field_size": 4
+    },
+    {
+      "name": "FItemID::Sequence",
+      "value": 4,
+      "hex": "0x4",
+      "source": "FItemID uint32_t Sequence; // 0x4(0x4)",
+      "field_size": 4
+    },
+    {
+      "name": "FDFMCommonItemRow::Quality",
+      "value": 104,
+      "hex": "0x68",
+      "source": "FDFMCommonItemRow int32_t Quality; // 0x68(0x4)",
+      "field_size": 4
+    },
+    {
+      "name": "FDFMCommonItemRow::RecyclePrice",
+      "value": 216,
+      "hex": "0xd8",
+      "source": "FDFMCommonItemRow int32_t RecyclePrice; // 0xD8(0x4)",
+      "field_size": 4
+    },
+    {
+      "name": "FDFMCommonItemRow::InitialGuidePrice",
+      "value": 220,
+      "hex": "0xdc",
+      "source": "FDFMCommonItemRow int32_t InitialGuidePrice; // 0xDC(0x4)",
+      "field_size": 4
+    },
+    {
+      "name": "AInteractorBase::InteractorName",
+      "value": 2056,
+      "hex": "0x808",
+      "source": "AInteractorBase struct FText InteractorName; // 0x808(0x18)",
+      "field_size": 24
+    },
+    {
+      "name": "AInteractorBase::CustomInteractorType",
+      "value": 2832,
+      "hex": "0xb10",
+      "source": "AInteractorBase None CustomInteractorType; // 0xB10(0x1)",
+      "field_size": 1
+    },
+    {
+      "name": "AInteractorBase::ContainerSpawnPoint",
+      "value": 3352,
+      "hex": "0xd18",
+      "source": "AInteractorBase struct * ContainerSpawnPoint; // 0xD18(0x8)",
+      "field_size": 8
+    },
+    {
+      "name": "AInteractorBase::AirDropGenerator",
+      "value": 3360,
+      "hex": "0xd20",
+      "source": "AInteractorBase struct * AirDropGenerator; // 0xD20(0x8)",
+      "field_size": 8
+    },
+    {
+      "name": "AInteractorBase::bIsAmmoBox",
+      "value": 3376,
+      "hex": "0xd30",
+      "source": "AInteractorBase uint8_t bIsAmmoBox : 0; // 0xD30(0x1), Mask(0x0)",
+      "field_size": 1
+    },
+    {
+      "name": "AInventoryPickupContainer::PickupBoxType",
+      "value": 7952,
+      "hex": "0x1f10",
+      "source": "AInventoryPickup_Container uint8_t PickupBoxType; // 0x1F10(0x1)",
+      "field_size": 1
+    },
+    {
+      "name": "AInventoryPickupContainer::ExtraRepInfo",
+      "value": 7984,
+      "hex": "0x1f30",
+      "source": "AInventoryPickup_Container struct  ExtraRepInfo; // 0x1F30(0x3)",
+      "field_size": 3
+    },
+    {
+      "name": "AInventoryPickupContainer::bClientSearchDone",
+      "value": 8296,
+      "hex": "0x2068",
+      "source": "AInventoryPickup_Container uint8_t bClientSearchDone : 0; // 0x2068(0x1), Mask(0x0)",
+      "field_size": 1
+    },
+    {
+      "name": "AInventoryPickupContainer::LastLootingPlayer",
+      "value": 8552,
+      "hex": "0x2168",
+      "source": "AInventoryPickup_Container uint64_t LastLootingPlayer; // 0x2168(0x8)",
+      "field_size": 8
+    },
+    {
+      "name": "AInventoryPickupContainer::SearchDonePlayers",
+      "value": 8680,
+      "hex": "0x21e8",
+      "source": "AInventoryPickup_Container struct TArray<None> SearchDonePlayer; // 0x21E8(0x10)",
+      "field_size": 16
+    },
+    {
+      "name": "AInventoryPickupContainer::bIsEmpty",
+      "value": 9256,
+      "hex": "0x2428",
+      "source": "AInventoryPickup_Container uint8_t bIsEmpty : 0; // 0x2428(0x1), Mask(0x0)",
+      "field_size": 1
+    },
+    {
+      "name": "AInventoryPickupDeadBody::PlayerNameBuffer",
+      "value": 9784,
+      "hex": "0x2638",
+      "source": "AInventoryPickup_DeadBody struct FString PlayerName_Buffer; // 0x2638(0x10)",
+      "field_size": 16
+    },
+    {
+      "name": "AInventoryPickupDeadBody::PlayerName",
+      "value": 9800,
+      "hex": "0x2648",
+      "source": "AInventoryPickup_DeadBody struct FText PlayerName; // 0x2648(0x18)",
+      "field_size": 24
+    },
+    {
+      "name": "AInventoryPickupDeadBody::bIsAI",
+      "value": 10106,
+      "hex": "0x277a",
+      "source": "AInventoryPickup_DeadBody uint8_t bIsAI : 0; // 0x277A(0x1), Mask(0x0)",
+      "field_size": 1
+    },
+    {
+      "name": "AInventoryPickupDeadBody::bLooted",
+      "value": 10128,
+      "hex": "0x2790",
+      "source": "AInventoryPickup_DeadBody uint8_t bLooted : 0; // 0x2790(0x1), Mask(0x0)",
+      "field_size": 1
+    },
+    {
+      "name": "AInventoryPickupOpenBox::BoxId",
+      "value": 9352,
+      "hex": "0x2488",
+      "source": "AInventoryPickup_OpenBox uint32_t boxId; // 0x2488(0x4)",
+      "field_size": 4
+    },
+    {
+      "name": "AInventoryPickupOpenBox::BoxLevel",
+      "value": 9356,
+      "hex": "0x248c",
+      "source": "AInventoryPickup_OpenBox uint32_t BoxLevel; // 0x248C(0x4)",
+      "field_size": 4
+    },
+    {
+      "name": "AInventoryPickupOpenBox::bIsOpened",
+      "value": 9362,
+      "hex": "0x2492",
+      "source": "AInventoryPickup_OpenBox uint8_t bIsOpened : 0; // 0x2492(0x1), Mask(0x0)",
+      "field_size": 1
+    },
+    {
+      "name": "AInventoryPickupOpenBox::bIsOpening",
+      "value": 9363,
+      "hex": "0x2493",
+      "source": "AInventoryPickup_OpenBox uint8_t bIsOpening : 0; // 0x2493(0x1), Mask(0x0)",
+      "field_size": 1
+    },
+    {
+      "name": "AInventoryPickupOpenBox::bHasOpened",
+      "value": 9364,
+      "hex": "0x2494",
+      "source": "AInventoryPickup_OpenBox uint8_t bHasOpened : 0; // 0x2494(0x1), Mask(0x0)",
+      "field_size": 1
+    },
+    {
+      "name": "AInteractorSingleItemContainer::BoxId",
+      "value": 4296,
+      "hex": "0x10c8",
+      "source": "AInteractor_SingleItemContainer uint32_t boxId; // 0x10C8(0x4)",
+      "field_size": 4
+    },
+    {
+      "name": "AInteractorSingleItemContainer::bFirstOpened",
+      "value": 4328,
+      "hex": "0x10e8",
+      "source": "AInteractor_SingleItemContainer uint8_t bFirstOpened : 0; // 0x10E8(0x1), Mask(0x0)",
+      "field_size": 1
+    },
+    {
+      "name": "AInteractorSingleItemContainer::SIContainerType",
+      "value": 4408,
+      "hex": "0x1138",
+      "source": "AInteractor_SingleItemContainer None SIContainerType; // 0x1138(0x1)",
+      "field_size": 1
+    },
+    {
+      "name": "AInteractorSingleItemContainer::CachedOpenBox",
+      "value": 4480,
+      "hex": "0x1180",
+      "source": "AInteractor_SingleItemContainer struct * CachedOpenBox; // 0x1180(0x8)",
+      "field_size": 8
+    },
+    {
+      "name": "AInteractorSingleItemContainer::bFinished",
+      "value": 4528,
+      "hex": "0x11b0",
+      "source": "AInteractor_SingleItemContainer uint8_t bFinished : 0; // 0x11B0(0x1), Mask(0x0)",
+      "field_size": 1
+    },
+    {
+      "name": "AInteractorSingleItemContainer::bSafeBoxUnlocked",
+      "value": 4529,
+      "hex": "0x11b1",
+      "source": "AInteractor_SingleItemContainer uint8_t bSafeBoxUnlocked : 0; // 0x11B1(0x1), Mask(0x0)",
+      "field_size": 1
+    },
+    {
+      "name": "APawn::AIControllerClass",
+      "value": 904,
+      "hex": "0x388",
+      "source": "APawn struct FNone* AIControllerClass; // 0x388(0x8)",
+      "field_size": 8
+    },
+    {
+      "name": "APawn::PlayerState",
+      "value": 912,
+      "hex": "0x390",
+      "source": "APawn struct * PlayerState; // 0x390(0x8)",
+      "field_size": 8
+    },
+    {
+      "name": "APawn::Controller",
+      "value": 936,
+      "hex": "0x3a8",
+      "source": "APawn struct * Controller; // 0x3A8(0x8)",
+      "field_size": 8
+    },
+    {
+      "name": "AController::PlayerState",
+      "value": 888,
+      "hex": "0x378",
+      "source": "AController struct * PlayerState; // 0x378(0x8)",
+      "field_size": 8
+    },
+    {
+      "name": "AController::Pawn",
+      "value": 928,
+      "hex": "0x3a0",
+      "source": "AController struct * Pawn; // 0x3A0(0x8)",
+      "field_size": 8
+    },
+    {
+      "name": "AController::CHARACTER",
+      "value": 944,
+      "hex": "0x3b0",
+      "source": "AController struct * CHARACTER; // 0x3B0(0x8)",
+      "field_size": 8
+    },
+    {
+      "name": "ADFMAIController::DFMCharacter",
+      "value": 1264,
+      "hex": "0x4f0",
+      "source": "ADFMAIController struct * DFMCharacter; // 0x4F0(0x8)",
+      "field_size": 8
+    },
+    {
+      "name": "ADFMAIController::DFMAICharacter",
+      "value": 1272,
+      "hex": "0x4f8",
+      "source": "ADFMAIController struct * DFMAICharacter; // 0x4F8(0x8)",
+      "field_size": 8
+    },
+    {
+      "name": "APlayerState::PlayerName",
+      "value": 888,
+      "hex": "0x378",
+      "source": "APlayerState struct FString PlayerName; // 0x378(0x10)",
+      "field_size": 16
+    },
+    {
+      "name": "APlayerState::PlayerNamePrivate",
+      "value": 1136,
+      "hex": "0x470",
+      "source": "APlayerState struct FString PlayerNamePrivate; // 0x470(0x10)",
+      "field_size": 16
+    },
+    {
+      "name": "APlayerController::ControlRotation",
+      "value": 984,
+      "hex": "0x3d8",
+      "source": "AController struct  ControlRotation; // 0x3D8(0xC)",
+      "field_size": 12
+    },
+    {
+      "name": "APlayerCameraManager::CameraCachePrivate",
+      "value": 11616,
+      "hex": "0x2d60",
+      "source": "APlayerCameraManager struct  CameraCachePrivate; // 0x2D60(0xA50)",
+      "field_size": 2640
+    },
+    {
+      "name": "FCameraCacheEntry::POV",
+      "value": 16,
+      "hex": "0x10",
+      "source": "FCameraCacheEntry struct  POV; // 0x10(0xA40)",
+      "field_size": 2624
+    },
+    {
+      "name": "APlayerCameraManager::POV",
+      "value": 11632,
+      "hex": "0x2d70",
+      "source": "APlayerCameraManager::CameraCachePrivate + FCameraCacheEntry::POV + 0"
+    },
+    {
+      "name": "USceneComponent::RelativeLocation",
+      "value": 360,
+      "hex": "0x168",
+      "source": "USceneComponent struct  RelativeLocation; // 0x168(0x10)",
+      "field_size": 16
+    },
+    {
+      "name": "USceneComponent::ComponentVelocity",
+      "value": 400,
+      "hex": "0x190",
+      "source": "USceneComponent struct  ComponentVelocity; // 0x190(0xC)",
+      "field_size": 12
+    },
+    {
+      "name": "USkinnedMeshComponent::SkeletalMesh",
+      "value": 1816,
+      "hex": "0x718",
+      "source": "USkinnedMeshComponent struct * SkeletalMesh; // 0x718(0x8)",
+      "field_size": 8
+    },
+    {
+      "name": "USkeletalMeshComponent::CachedBoneSpaceTransforms",
+      "value": 2568,
+      "hex": "0xa08",
+      "source": "USkeletalMeshComponent struct TArray<None> CachedBoneSpaceTransforms; // 0xA08(0x10)",
+      "field_size": 16
+    },
+    {
+      "name": "USkeletalMeshComponent::CachedComponentSpaceTransforms",
+      "value": 2584,
+      "hex": "0xa18",
+      "source": "USkeletalMeshComponent struct TArray<None> CachedComponentSpaceTransforms; // 0xA18(0x10)",
+      "field_size": 16
+    },
+    {
+      "name": "USkeletalMesh::Skeleton",
+      "value": 96,
+      "hex": "0x60",
+      "source": "USkeletalMesh struct * Skeleton; // 0x60(0x8)",
+      "field_size": 8
+    },
+    {
+      "name": "USkeleton::BoneTree",
+      "value": 56,
+      "hex": "0x38",
+      "source": "USkeleton struct TArray<None> BoneTree; // 0x38(0x10)",
+      "field_size": 16
+    },
+    {
+      "name": "USkeleton::RefLocalPoses",
+      "value": 72,
+      "hex": "0x48",
+      "source": "USkeleton struct TArray<None> RefLocalPoses; // 0x48(0x10)",
+      "field_size": 16
+    },
+    {
+      "name": "FBoneNode::Name",
+      "value": 0,
+      "hex": "0x0",
+      "source": "FBoneNode struct FName Name; // 0x0(0x8)",
+      "field_size": 8
+    },
+    {
+      "name": "FBoneNode::ParentIndex",
+      "value": 8,
+      "hex": "0x8",
+      "source": "FBoneNode int32_t ParentIndex; // 0x8(0x4)",
+      "field_size": 4
+    },
+    {
+      "name": "FBoneNode::Stride",
+      "value": 16,
+      "hex": "0x10",
+      "source": "FBoneNode size"
+    },
+    {
+      "name": "UCharacterMovementComponent::MaxWalkSpeed",
+      "value": 476,
+      "hex": "0x1dc",
+      "source": "UCharacterMovementComponent float MaxWalkSpeed; // 0x1DC(0x4)",
+      "field_size": 4
+    },
+    {
+      "name": "AGPCharacterBase::LastIsDead",
+      "value": 3637,
+      "hex": "0xe35",
+      "source": "AGPCharacterBase uint8_t LastIsDead : 0; // 0xE35(0x1), Mask(0x0)",
+      "field_size": 1
+    },
+    {
+      "name": "AGPCharacterBase::bIsAILab",
+      "value": 3679,
+      "hex": "0xe5f",
+      "source": "AGPCharacterBase uint8_t bIsAILab : 0; // 0xE5F(0x1), Mask(0x0)",
+      "field_size": 1
+    },
+    {
+      "name": "AGPCharacterBase::bIsPlayerAI",
+      "value": 3680,
+      "hex": "0xe60",
+      "source": "AGPCharacterBase uint8_t bIsPlayerAI : 0; // 0xE60(0x1), Mask(0x0)",
+      "field_size": 1
+    },
+    {
+      "name": "AGPCharacterBase::bIsPlayerAI_SOL",
+      "value": 3681,
+      "hex": "0xe61",
+      "source": "AGPCharacterBase uint8_t bIsPlayerAI_SOL : 0; // 0xE61(0x1), Mask(0x0)",
+      "field_size": 1
+    },
+    {
+      "name": "AGPCharacterBase::CapsuleRadius",
+      "value": 3684,
+      "hex": "0xe64",
+      "source": "AGPCharacterBase float CapsuleRadius; // 0xE64(0x4)",
+      "field_size": 4
+    },
+    {
+      "name": "AGPCharacterBase::CapsuleHalfHeight",
+      "value": 3688,
+      "hex": "0xe68",
+      "source": "AGPCharacterBase float CapsuleHalfHeight; // 0xE68(0x4)",
+      "field_size": 4
+    },
+    {
+      "name": "AGPCharacterBase::HealthComp",
+      "value": 4280,
+      "hex": "0x10b8",
+      "source": "AGPCharacterBase struct * HealthComp; // 0x10B8(0x8)",
+      "field_size": 8
+    },
+    {
+      "name": "AGPCharacterBase::TeamComp",
+      "value": 4288,
+      "hex": "0x10c0",
+      "source": "AGPCharacterBase struct * TeamComp; // 0x10C0(0x8)",
+      "field_size": 8
+    },
+    {
+      "name": "AGPCharacterBase::Blackboard",
+      "value": 4128,
+      "hex": "0x1020",
+      "source": "AGPCharacterBase struct * Blackboard; // 0x1020(0x8)",
+      "field_size": 8
+    },
+    {
+      "name": "AGPCharacterBase::CacheCurWeapon",
+      "value": 6024,
+      "hex": "0x1788",
+      "source": "AGPCharacterBase struct * CacheCurWeapon; // 0x1788(0x8)",
+      "field_size": 8
+    },
+    {
+      "name": "AWeaponBase::GPWeaponDataComponentList",
+      "value": 2760,
+      "hex": "0xac8",
+      "source": "AWeaponBase struct TArray<None> GPWeaponDataComponentList; // 0xAC8(0x10)",
+      "field_size": 16
+    },
+    {
+      "name": "AWeaponBase::GPWeaponDataComponentMap",
+      "value": 2792,
+      "hex": "0xae8",
+      "source": "AWeaponBase struct TMap<None, None> GPWeaponDataComponentMap; // 0xAE8(0x50)",
+      "field_size": 80
+    },
+    {
+      "name": "UGPBlackboardComponent::IsAI",
+      "value": 673,
+      "hex": "0x2a1",
+      "source": "UGPBlackboardComponent uint8_t IsAI : 0; // 0x2A1(0x1), Mask(0x0)",
+      "field_size": 1
+    },
+    {
+      "name": "UGPBlackboardComponent::bIsKnockedDown",
+      "value": 890,
+      "hex": "0x37a",
+      "source": "UGPBlackboardComponent uint8_t bIsKnockedDown : 0; // 0x37A(0x1), Mask(0x0)",
+      "field_size": 1
+    },
+    {
+      "name": "UGPBlackboardComponent::bIsFiring",
+      "value": 1596,
+      "hex": "0x63c",
+      "source": "UGPBlackboardComponent uint8_t bIsFiring : 0; // 0x63C(0x1), Mask(0x0)",
+      "field_size": 1
+    },
+    {
+      "name": "UGPBlackboardComponent::bIsLeftWeaponFiring",
+      "value": 1597,
+      "hex": "0x63d",
+      "source": "UGPBlackboardComponent uint8_t bIsLeftWeaponFiring : 0; // 0x63D(0x1), Mask(0x0)",
+      "field_size": 1
+    },
+    {
+      "name": "UGPBlackboardComponent::bPressFireButton",
+      "value": 1623,
+      "hex": "0x657",
+      "source": "UGPBlackboardComponent uint8_t bPressFireButton : 0; // 0x657(0x1), Mask(0x0)",
+      "field_size": 1
+    },
+    {
+      "name": "UGPBlackboardComponent::bPressLeftFireButton",
+      "value": 1624,
+      "hex": "0x658",
+      "source": "UGPBlackboardComponent uint8_t bPressLeftFireButton : 0; // 0x658(0x1), Mask(0x0)",
+      "field_size": 1
+    },
+    {
+      "name": "UGPHealthDataComponent::HealthMAX",
+      "value": 600,
+      "hex": "0x258",
+      "source": "UGPHealthDataComponent float HealthMAX; // 0x258(0x4)",
+      "field_size": 4
+    },
+    {
+      "name": "UGPHealthDataComponent::HealthSet",
+      "value": 640,
+      "hex": "0x280",
+      "source": "UGPHealthDataComponent struct * HealthSet; // 0x280(0x8)",
+      "field_size": 8
+    },
+    {
+      "name": "UGPAttributeSetHealth::Health",
+      "value": 48,
+      "hex": "0x30",
+      "source": "UGPAttributeSetHealth struct  Health; // 0x30(0x18)",
+      "field_size": 24
+    },
+    {
+      "name": "UGPAttributeSetHealth::MaxHealth",
+      "value": 72,
+      "hex": "0x48",
+      "source": "UGPAttributeSetHealth struct  MaxHealth; // 0x48(0x10)",
+      "field_size": 16
+    },
+    {
+      "name": "UGPAttributeSetHealth::ArmorHealth",
+      "value": 104,
+      "hex": "0x68",
+      "source": "UGPAttributeSetHealth struct  ArmorHealth; // 0x68(0x18)",
+      "field_size": 24
+    },
+    {
+      "name": "UGPAttributeSetHealth::MaxArmorHealth",
+      "value": 128,
+      "hex": "0x80",
+      "source": "UGPAttributeSetHealth struct  MaxArmorHealth; // 0x80(0x10)",
+      "field_size": 16
+    },
+    {
+      "name": "UGPAttributeSetHealth::HelmetArmorHealth",
+      "value": 144,
+      "hex": "0x90",
+      "source": "UGPAttributeSetHealth struct  HelmetArmorHealth; // 0x90(0x18)",
+      "field_size": 24
+    },
+    {
+      "name": "UGPAttributeSetHealth::MaxHelmetArmorHealth",
+      "value": 168,
+      "hex": "0xa8",
+      "source": "UGPAttributeSetHealth struct  MaxHelmetArmorHealth; // 0xA8(0x10)",
+      "field_size": 16
+    },
+    {
+      "name": "FGPGameplayAttributeData::BaseValue",
+      "value": 8,
+      "hex": "0x8",
+      "source": "FGPGameplayAttributeData float BaseValue; // 0x8(0x4)",
+      "field_size": 4
+    },
+    {
+      "name": "FGPGameplayAttributeData::CurrentValue",
+      "value": 12,
+      "hex": "0xc",
+      "source": "FGPGameplayAttributeData float CurrentValue; // 0xC(0x4)",
+      "field_size": 4
+    },
+    {
+      "name": "UGPTeamComponent::TeamID",
+      "value": 264,
+      "hex": "0x108",
+      "source": "UGPTeamComponent int32_t TeamID; // 0x108(0x4)",
+      "field_size": 4
+    },
+    {
+      "name": "UGPTeamComponent::CampId",
+      "value": 268,
+      "hex": "0x10c",
+      "source": "UGPTeamComponent int32_t CampId; // 0x10C(0x4)",
+      "field_size": 4
+    },
+    {
+      "name": "AGPPlayerState::bIsPlayerAI",
+      "value": 1296,
+      "hex": "0x510",
+      "source": "AGPPlayerState uint8_t bIsPlayerAI : 0; // 0x510(0x1), Mask(0x0)",
+      "field_size": 1
+    },
+    {
+      "name": "AGPPlayerState::bIsAILabAI",
+      "value": 1297,
+      "hex": "0x511",
+      "source": "AGPPlayerState uint8_t bIsAILabAI : 0; // 0x511(0x1), Mask(0x0)",
+      "field_size": 1
+    },
+    {
+      "name": "AGPPlayerState::TeamID",
+      "value": 1624,
+      "hex": "0x658",
+      "source": "AGPPlayerState int32_t TeamID; // 0x658(0x4)",
+      "field_size": 4
+    },
+    {
+      "name": "AGPPlayerState::Camp",
+      "value": 1628,
+      "hex": "0x65c",
+      "source": "AGPPlayerState int32_t Camp; // 0x65C(0x4)",
+      "field_size": 4
+    },
+    {
+      "name": "UEngine::GameViewport",
+      "value": 2464,
+      "hex": "0x9a0",
+      "source": "UEngine struct * GameViewport; // 0x9A0(0x8)",
+      "field_size": 8
+    },
+    {
+      "name": "UGameViewportClient::World",
+      "value": 112,
+      "hex": "0x70",
+      "source": "UGameViewportClient struct * World; // 0x70(0x8)",
+      "field_size": 8
+    },
+    {
+      "name": "UGameViewportClient::GameInstance",
+      "value": 120,
+      "hex": "0x78",
+      "source": "UGameViewportClient struct * GameInstance; // 0x78(0x8)",
+      "field_size": 8
+    },
+    {
+      "name": "UWorld::PersistentLevel",
+      "value": 248,
+      "hex": "0xf8",
+      "source": "UWorld struct * PersistentLevel; // 0xF8(0x8)",
+      "field_size": 8
+    },
+    {
+      "name": "UWorld::OwningGameInstance",
+      "value": 400,
+      "hex": "0x190",
+      "source": "UWorld struct * OwningGameInstance; // 0x190(0x8)",
+      "field_size": 8
+    },
+    {
+      "name": "AGameStateBase::PlayerArray",
+      "value": 904,
+      "hex": "0x388",
+      "source": "AGameStateBase struct TArray<None> PlayerArray; // 0x388(0x10)",
+      "field_size": 16
+    },
+    {
+      "name": "APlayerState::PawnPrivate",
+      "value": 1016,
+      "hex": "0x3f8",
+      "source": "APlayerState struct * PawnPrivate; // 0x3F8(0x8)",
+      "field_size": 8
+    },
+    {
+      "name": "ULevel::OwningWorld",
+      "value": 168,
+      "hex": "0xa8",
+      "source": "ULevel struct * OwningWorld; // 0xA8(0x8)",
+      "field_size": 8
+    },
+    {
+      "name": "ADFMCharacter::CharacterEquipComponentCache",
+      "value": 9440,
+      "hex": "0x24e0",
+      "source": "ADFMCharacter struct * CharacterEquipComponentCache; // 0x24E0(0x8)",
+      "field_size": 8
+    },
+    {
+      "name": "ADFMCharacter::DFMHealthDataComponent",
+      "value": 9448,
+      "hex": "0x24e8",
+      "source": "ADFMCharacter struct * DFMHealthDataComponent; // 0x24E8(0x8)",
+      "field_size": 8
+    },
+    {
+      "name": "ADFMPlayerState::HeroID",
+      "value": 2544,
+      "hex": "0x9f0",
+      "source": "ADFMPlayerState int64_t HeroID; // 0x9F0(0x8)",
+      "field_size": 8
+    },
+    {
+      "name": "AWeaponBase::WeaponID",
+      "value": 2104,
+      "hex": "0x838",
+      "source": "AWeaponBase uint64_t WeaponID; // 0x838(0x8)",
+      "field_size": 8
+    },
+    {
+      "name": "AActor::InstanceComponents",
+      "value": 624,
+      "hex": "0x270",
+      "source": "AActor struct TArray<None> InstanceComponents; // 0x270(0x10)",
+      "field_size": 16
+    },
+    {
+      "name": "AActor::BlueprintCreatedComponents",
+      "value": 640,
+      "hex": "0x280",
+      "source": "AActor struct TArray<None> BlueprintCreatedComponents; // 0x280(0x10)",
+      "field_size": 16
+    },
+    {
+      "name": "USceneComponent::AttachParent",
+      "value": 264,
+      "hex": "0x108",
+      "source": "USceneComponent struct * AttachParent; // 0x108(0x8)",
+      "field_size": 8
+    },
+    {
+      "name": "USceneComponent::AttachSocketName",
+      "value": 272,
+      "hex": "0x110",
+      "source": "USceneComponent struct FName AttachSocketName; // 0x110(0x8)",
+      "field_size": 8
+    },
+    {
+      "name": "USceneComponent::RelativeRotation",
+      "value": 376,
+      "hex": "0x178",
+      "source": "USceneComponent struct  RelativeRotation; // 0x178(0xC)",
+      "field_size": 12
+    },
+    {
+      "name": "USceneComponent::RelativeScale3D",
+      "value": 388,
+      "hex": "0x184",
+      "source": "USceneComponent struct  RelativeScale3D; // 0x184(0xC)",
+      "field_size": 12
+    },
+    {
+      "name": "FEncVector::EncHandler",
+      "value": 12,
+      "hex": "0xc",
+      "source": "FEncVector struct  EncHandler; // 0xC(0x4)",
+      "field_size": 4
+    },
+    {
+      "name": "FEncHandler::bEncrypted",
+      "value": 2,
+      "hex": "0x2",
+      "source": "FEncHandler int8_t bEncrypted; // 0x2(0x1)",
+      "field_size": 1
+    },
+    {
+      "name": "FEncTransform::EncHandler",
+      "value": 40,
+      "hex": "0x28",
+      "source": "FEncTransform struct  EncHandler; // 0x28(0x4)",
+      "field_size": 4
+    },
+    {
+      "name": "UCharacterEquipComponent::EquipmentInfoArray",
+      "value": 472,
+      "hex": "0x1d8",
+      "source": "UCharacterEquipComponent struct TArray<None> EquipmentInfoArray; // 0x1D8(0x10)",
+      "field_size": 16
+    },
+    {
+      "name": "FEquipmentInfo::ItemID",
+      "value": 0,
+      "hex": "0x0",
+      "source": "FEquipmentInfo uint64_t ItemID; // 0x0(0x8)",
+      "field_size": 8
+    },
+    {
+      "name": "FMinimalViewInfo::Location",
+      "value": 0,
+      "hex": "0x0",
+      "source": "FMinimalViewInfo struct  Location; // 0x0(0x10)",
+      "field_size": 16
+    },
+    {
+      "name": "FMinimalViewInfo::Rotation",
+      "value": 16,
+      "hex": "0x10",
+      "source": "FMinimalViewInfo struct  Rotation; // 0x10(0xC)",
+      "field_size": 12
+    },
+    {
+      "name": "FMinimalViewInfo::FOV",
+      "value": 28,
+      "hex": "0x1c",
+      "source": "FMinimalViewInfo float FOV; // 0x1C(0x4)",
+      "field_size": 4
+    },
+    {
+      "name": "FEquipmentInfo::Size",
+      "value": 48,
+      "hex": "0x30",
+      "source": "FEquipmentInfo size"
+    },
+    {
+      "name": "FTransform::Size",
+      "value": 48,
+      "hex": "0x30",
+      "source": "FTransform size"
+    },
+    {
+      "name": "FEncTransform::Size",
+      "value": 48,
+      "hex": "0x30",
+      "source": "FEncTransform size"
+    },
+    {
+      "name": "FEncVector::Size",
+      "value": 16,
+      "hex": "0x10",
+      "source": "FEncVector size"
+    },
+    {
+      "name": "Global::GEngine",
+      "value": 394992792,
+      "hex": "0x178b1c98",
+      "source": "Offsets.hpp UEPointers::Engine=0x1178b1c98; RVA=VM-0x100000000"
+    },
+    {
+      "name": "Global::ProcessEvent",
+      "value": 150500076,
+      "hex": "0x8f872ec",
+      "source": "Offsets.hpp UEPointers::ProcessEvent=0x108f872ec; RVA=VM-0x100000000"
+    },
+    {
+      "name": "UObject::ObjectFlags",
+      "value": 24,
+      "hex": "0x18",
+      "source": "Offsets.hpp UObject::ObjectFlags"
+    },
+    {
+      "name": "ACharacter::Mesh",
+      "value": 976,
+      "hex": "0x3d0",
+      "source": "ACHARACTER struct * Mesh; // 0x3D0(0x8)",
+      "field_size": 8
+    },
+    {
+      "name": "ACharacter::CharacterMovement",
+      "value": 984,
+      "hex": "0x3d8",
+      "source": "ACHARACTER struct * CharacterMovement; // 0x3D8(0x8)",
+      "field_size": 8
+    },
+    {
+      "name": "ACharacter::CapsuleComponent",
+      "value": 992,
+      "hex": "0x3e0",
+      "source": "ACHARACTER struct * CapsuleComponent; // 0x3E0(0x8)",
+      "field_size": 8
+    },
+    {
+      "name": "ACharacter::CrouchedEyeHeight",
+      "value": 1148,
+      "hex": "0x47c",
+      "source": "ACHARACTER float CrouchedEyeHeight; // 0x47C(0x4)",
+      "field_size": 4
+    },
+    {
+      "name": "ULevel::NativeActorSearchBegin",
+      "value": 40,
+      "hex": "0x28",
+      "source": "UObject size"
+    },
+    {
+      "name": "USceneComponent::FlagsByte",
+      "value": 412,
+      "hex": "0x19c",
+      "source": "USceneComponent uint8_t bAbsoluteLocation : 0; // 0x19C(0x1), Mask(0x0)",
+      "field_size": 1
+    },
+    {
+      "name": "UCharacterEquipComponent::EquipedArmorInfoArray",
+      "value": 488,
+      "hex": "0x1e8",
+      "source": "UCharacterEquipComponent struct TArray<None> EquipedArmorInfoArray; // 0x1E8(0x10)",
+      "field_size": 16
+    },
+    {
+      "name": "FArmorInfo::ItemID",
+      "value": 8,
+      "hex": "0x8",
+      "source": "FArmorInfo uint64_t ItemID; // 0x8(0x8)",
+      "field_size": 8
+    },
+    {
+      "name": "FArmorInfo::ArmorHP",
+      "value": 24,
+      "hex": "0x18",
+      "source": "FArmorInfo float ArmorHP; // 0x18(0x4)",
+      "field_size": 4
+    },
+    {
+      "name": "FArmorInfo::MaxArmorHP",
+      "value": 28,
+      "hex": "0x1c",
+      "source": "FArmorInfo float MaxArmorHP; // 0x1C(0x4)",
+      "field_size": 4
+    },
+    {
+      "name": "FArmorInfo::Durability",
+      "value": 32,
+      "hex": "0x20",
+      "source": "FArmorInfo float Durability; // 0x20(0x4)",
+      "field_size": 4
+    },
+    {
+      "name": "FArmorInfo::MaxDurability",
+      "value": 36,
+      "hex": "0x24",
+      "source": "FArmorInfo float MaxDurability; // 0x24(0x4)",
+      "field_size": 4
+    },
+    {
+      "name": "FArmorInfo::SrcMaxDurability",
+      "value": 40,
+      "hex": "0x28",
+      "source": "FArmorInfo float SrcMaxDurability; // 0x28(0x4)",
+      "field_size": 4
+    },
+    {
+      "name": "FArmorInfo::ArmorLevel",
+      "value": 128,
+      "hex": "0x80",
+      "source": "FArmorInfo int32_t ArmorLevel; // 0x80(0x4)",
+      "field_size": 4
+    },
+    {
+      "name": "ADFMCharacter::DefaultHeroID",
+      "value": 9920,
+      "hex": "0x26c0",
+      "source": "ADFMCharacter uint64_t DefaultHeroID; // 0x26C0(0x8)",
+      "field_size": 8
+    },
+    {
+      "name": "ADFMCharacter::CharacterFashionComponent",
+      "value": 9896,
+      "hex": "0x26a8",
+      "source": "ADFMCharacter struct * CharacterFashionComponent; // 0x26A8(0x8)",
+      "field_size": 8
+    },
+    {
+      "name": "UDFMCharacterFashionComponent::currentCharacterHeroID",
+      "value": 1288,
+      "hex": "0x508",
+      "source": "UDFMCharacterFashionComponent uint64_t currentCharacterHeroID; // 0x508(0x8)",
+      "field_size": 8
+    },
+    {
+      "name": "FTransform::Rotation",
+      "value": 0,
+      "hex": "0x0",
+      "source": "FTransform struct  Rotation; // 0x0(0x10)",
+      "field_size": 16
+    },
+    {
+      "name": "FTransform::translation",
+      "value": 16,
+      "hex": "0x10",
+      "source": "FTransform struct  translation; // 0x10(0xC)",
+      "field_size": 12
+    },
+    {
+      "name": "FTransform::Scale3D",
+      "value": 28,
+      "hex": "0x1c",
+      "source": "FTransform struct  Scale3D; // 0x1C(0xC)",
+      "field_size": 12
+    },
+    {
+      "name": "FArmorInfo::Size",
+      "value": 136,
+      "hex": "0x88",
+      "source": "FArmorInfo size"
+    }
+  ],
+  "unresolved": [
+    "Native ComponentToWorld and ULevel Actors offsets are absent; runtime discovery/composition requires device validation.",
+    "Reflected bool bit masks are zero in this dump.",
+    "Object indices are dump-session metadata and are not used as runtime class identities."
+  ]
+}

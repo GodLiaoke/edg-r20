@@ -1,0 +1,106 @@
+#!/bin/bash
+set -euo pipefail
+
+mode="${1:?usage: hikari-driver clang|clang++ [arguments...]}"
+shift
+
+case "$mode" in
+  clang|clang++) ;;
+  *) printf 'unsupported compiler mode: %s\n' "$mode" >&2; exit 64 ;;
+esac
+
+toolchain="${HIKARI20_TOOLCHAIN:-/Users/caibai/.Hikari/Toolchains/Hikari_LLVM20.1.5.xctoolchain}"
+compiler="$toolchain/usr/bin/$mode"
+resource_dir="${HIKARI20_RESOURCE_DIR:-$toolchain/usr/lib/clang/20}"
+audit_log="${HIKARI20_AUDIT_LOG:-}"
+project_root="${HIKARI20_PROJECT_ROOT:-}"
+
+if [[ ! -x "$compiler" ]]; then
+  printf 'Hikari compiler is missing or not executable: %s\n' "$compiler" >&2
+  exit 69
+fi
+if [[ ! -d "$resource_dir" ]]; then
+  printf 'Apple Clang resource directory is missing: %s\n' "$resource_dir" >&2
+  exit 69
+fi
+
+is_compile=0
+source_file=""
+filtered=()
+for arg in "$@"; do
+  case "$arg" in
+    -c)
+      is_compile=1
+      filtered+=("$arg")
+      ;;
+    -fmodules|-fcxx-modules|-fmodules-ts|-fimplicit-modules|-fimplicit-module-maps)
+      # LLVM 20 cannot consume the iOS 26.5 Clang 21 module cache.  Textual
+      # framework headers plus LLVM 20's matching builtin headers compile it.
+      ;;
+    -fmodules-cache-path=*|-fmodule-map-file=*|-fmodule-file=*)
+      ;;
+    *.c|*.cc|*.cpp|*.cxx|*.m|*.mm)
+      source_file="$arg"
+      filtered+=("$arg")
+      ;;
+    *)
+      filtered+=("$arg")
+      ;;
+  esac
+done
+
+if [[ "$is_compile" == "1" ]]; then
+  compile_flags=(
+    -fno-modules
+    -resource-dir "$resource_dir"
+  )
+  profile="hikari-frontend"
+  if [[ -z "$project_root" || "$source_file" != *'/SourcePackages/checkouts/'* ]]; then
+    if [[ "$source_file" == *'/LauncherViewController.mm' ||
+          "$source_file" == *'/DONavigationController.m' ]]; then
+      compile_flags+=(
+        -mllvm -hikari
+        -mllvm -enable-acdobf
+        -mllvm -enable-strcry
+        -mllvm -enable-splitobf
+        -mllvm -enable-bcfobf
+        -mllvm -enable-cffobf
+        -mllvm -enable-subobf
+        -mllvm -enable-indibran
+        -mllvm -enable-funcwra
+        -mllvm -enable-constenc
+      )
+      profile="hikari+all-minus-fco+constenc"
+    elif [[ "$source_file" == *'/Tools/Hikari20/probes/'* ||
+            "$source_file" == *'/Protection/ProtectedCStrings.c' ]]; then
+      compile_flags+=(
+        -mllvm -hikari
+        -mllvm -enable-allobf
+        -mllvm -enable-constenc
+      )
+      profile="hikari+allobf+constenc"
+    elif [[ "$source_file" == *'/Sources/main.mm' ||
+            "$source_file" == *'/ESP/DrawESP.mm' ||
+            "$source_file" == *'/ESP/NativeAimAssist.cpp' ||
+            "$source_file" == *'/ESP/Kernel/DopamineMemory.mm' ||
+            "$source_file" == *'/ESP/Kernel/DopamineSession.mm' ]]; then
+      compile_flags+=(
+        -mllvm -hikari
+        -mllvm -enable-strcry
+        -mllvm -enable-subobf
+        -mllvm -enable-indibran
+        -mllvm -enable-funcwra
+        -mllvm -enable-constenc
+      )
+      profile="hikari+runtime-core+constenc"
+    fi
+  fi
+  if [[ -n "$audit_log" ]]; then
+    mkdir -p "$(dirname "$audit_log")"
+    printf 'compiler=%s version=20.1.5 profile=%s modules=off source=%s\n' \
+      "$mode" "$profile" "${source_file:-<unknown>}" >> "$audit_log"
+  fi
+  exec "$compiler" "${filtered[@]}" "${compile_flags[@]}"
+fi
+
+exec "$compiler" "${filtered[@]}"

@@ -1,0 +1,1154 @@
+{
+  "Global::GWorld": {
+    "kind": "global",
+    "field": "World"
+  },
+  "Global::FNamePool": {
+    "kind": "global",
+    "field": "Names"
+  },
+  "Global::UObjectArray": {
+    "kind": "global",
+    "field": "UObjectArray"
+  },
+  "Global::ObjObjects": {
+    "kind": "global",
+    "field": "ObjObjects"
+  },
+  "Global::PersistentLevel": {
+    "kind": "field",
+    "class": "UWorld",
+    "field": "PersistentLevel"
+  },
+  "Global::GameInstanceRoot": {
+    "kind": "field",
+    "class": "UWorld",
+    "field": "OwningGameInstance"
+  },
+  "Global::LocalPlayers": {
+    "kind": "field",
+    "class": "UGameInstance",
+    "field": "LocalPlayers"
+  },
+  "Global::LocalPlayerController": {
+    "kind": "field",
+    "class": "UPlayer",
+    "field": "PlayerController"
+  },
+  "Global::PlayerCameraManager": {
+    "kind": "field",
+    "class": "APlayerController",
+    "field": "PlayerCameraManager"
+  },
+  "Global::AcknowledgedPawn": {
+    "kind": "field",
+    "class": "APlayerController",
+    "field": "AcknowledgedPawn"
+  },
+  "NativeAim::Root0": {
+    "kind": "constant",
+    "value": 6024,
+    "reason": "Podcasts-KFD-Stability-Guarded-2026-09-30 NativeAim Root0"
+  },
+  "NativeAim::Root1": {
+    "kind": "constant",
+    "value": 5592,
+    "reason": "Podcasts-KFD-Stability-Guarded-2026-09-30 NativeAim Root1"
+  },
+  "NativeAim::Root2": {
+    "kind": "constant",
+    "value": 1344,
+    "reason": "Podcasts-KFD-Stability-Guarded-2026-09-30 NativeAim Root2"
+  },
+  "NativeAim::FireAimAssistor": {
+    "kind": "constant",
+    "value": 176,
+    "reason": "Podcasts-KFD-Stability-Guarded-2026-09-30 NativeAim FireAimAssistor"
+  },
+  "NativeAim::VTable": {
+    "kind": "constant",
+    "value": 0,
+    "reason": "Podcasts-KFD-Stability-Guarded-2026-09-30 NativeAim VTable"
+  },
+  "NativeAim::Fov": {
+    "kind": "constant",
+    "value": 112,
+    "reason": "Podcasts-KFD-Stability-Guarded-2026-09-30 NativeAim Fov"
+  },
+  "NativeAim::AimParams": {
+    "kind": "constant",
+    "value": 720,
+    "reason": "Podcasts-KFD-Stability-Guarded-2026-09-30 NativeAim AimParams"
+  },
+  "FNamePool::BlocksBit": {
+    "kind": "raw",
+    "namespace": "FNamePool",
+    "field": "BlocksBit"
+  },
+  "FNamePool::BlocksOff": {
+    "kind": "raw",
+    "namespace": "FNamePool",
+    "field": "BlocksOff"
+  },
+  "FNamePool::Stride": {
+    "kind": "raw",
+    "namespace": "FNamePool",
+    "field": "Stride"
+  },
+  "FNamePoolEntry::Header": {
+    "kind": "raw",
+    "namespace": "FNamePoolEntry",
+    "field": "Header"
+  },
+  "UObject::ClassPrivate": {
+    "kind": "raw",
+    "namespace": "UObject",
+    "field": "ClassPrivate"
+  },
+  "UObject::OuterPrivate": {
+    "kind": "raw",
+    "namespace": "UObject",
+    "field": "OuterPrivate"
+  },
+  "UObject::NamePrivate": {
+    "kind": "raw",
+    "namespace": "UObject",
+    "field": "NamePrivate"
+  },
+  "UObject::InternalIndex": {
+    "kind": "raw",
+    "namespace": "UObject",
+    "field": "InternalIndex"
+  },
+  "UObjectIndex::GPWeaponBulletBaseClass": {
+    "kind": "object",
+    "object": "GPWeaponRuntime.GPWeaponBulletBase"
+  },
+  "UObjectIndex::GPWeaponBulletProjectileClass": {
+    "kind": "object",
+    "object": "GPWeaponRuntime.GPWeaponBulletProjectile"
+  },
+  "UObjectIndex::GPWeaponBulletPhysicsSimulateClass": {
+    "kind": "object",
+    "object": "GPWeaponRuntime.GPWeaponBulletPhysicsSimulate"
+  },
+  "UObjectIndex::WeaponBulletPhysicsSimulateClass": {
+    "kind": "object",
+    "object": "GPGameplay.WeaponBulletPhysicsSimulate"
+  },
+  "UObjectIndex::WeaponPhysicsBulletRealBPClass": {
+    "kind": "object",
+    "object": "WeaponPhysicsBulletReal_BP.WeaponPhysicsBulletReal_BP_C"
+  },
+  "UObjectIndex::WeaponPhysicsBulletReal3PBPClass": {
+    "kind": "object",
+    "object": "WeaponPhysicsBulletReal_BP_3P.WeaponPhysicsBulletReal_BP_3p_C"
+  },
+  "UObjectIndex::InteractorBaseClass": {
+    "kind": "object",
+    "object": "DFMGameplay.InteractorBase"
+  },
+  "UObjectIndex::InteractorSingleItemContainerClass": {
+    "kind": "object",
+    "object": "DFMGameplay.Interactor_SingleItemContainer"
+  },
+  "UObjectIndex::InventoryPickupContainerClass": {
+    "kind": "object",
+    "object": "DFMGameplay.InventoryPickup_Container"
+  },
+  "UObjectIndex::InventoryPickupDeadBodyClass": {
+    "kind": "object",
+    "object": "DFMGameplay.InventoryPickup_DeadBody"
+  },
+  "UObjectIndex::InventoryPickupDeadBodyQuestClass": {
+    "kind": "object",
+    "object": "DFMGameplay.InventoryPickup_DeadBodyQuest"
+  },
+  "UObjectIndex::InventoryPickupOpenBoxClass": {
+    "kind": "object",
+    "object": "DFMGameplay.InventoryPickup_OpenBox"
+  },
+  "UObjectIndex::InventoryPickupDeadBodySpecialEffectClass": {
+    "kind": "object",
+    "object": "DFMGameplay.InventoryPickup_DeadBodyWithSpecialEffect"
+  },
+  "UObjectIndex::InventoryPickupJailBreakDeadBodyClass": {
+    "kind": "object",
+    "object": "DFMGameplay.InventoryPickup_JailBreakDeadBody"
+  },
+  "TUObjectArray::Objects": {
+    "kind": "raw",
+    "namespace": "TUObjectArray",
+    "field": "Objects"
+  },
+  "TUObjectArray::NumElements": {
+    "kind": "raw",
+    "namespace": "TUObjectArray",
+    "field": "NumElements"
+  },
+  "TUObjectArray::NumElementsPerChunk": {
+    "kind": "raw",
+    "namespace": "TUObjectArray",
+    "field": "NumElementsPerChunk"
+  },
+  "FUObjectItem::Object": {
+    "kind": "raw",
+    "namespace": "FUObjectItem",
+    "field": "Object"
+  },
+  "FUObjectItem::Size": {
+    "kind": "raw",
+    "namespace": "FUObjectItem",
+    "field": "Size"
+  },
+  "UStruct::SuperStruct": {
+    "kind": "raw",
+    "namespace": "UStruct",
+    "field": "SuperStruct"
+  },
+  "UWorld::NetDriver": {
+    "kind": "field",
+    "class": "UWorld",
+    "field": "NetDriver"
+  },
+  "UWorld::GameState": {
+    "kind": "field",
+    "class": "UWorld",
+    "field": "GameState"
+  },
+  "UWorld::Levels": {
+    "kind": "field",
+    "class": "UWorld",
+    "field": "Levels"
+  },
+  "ULevel::ActorCluster": {
+    "kind": "field",
+    "class": "ULevel",
+    "field": "ActorCluster"
+  },
+  "ULevelActorContainer::Actors": {
+    "kind": "field",
+    "class": "ULevelActorContainer",
+    "field": "Actors"
+  },
+  "ULevelActorContainer::ActorsCount": {
+    "kind": "sum",
+    "parts": [
+      "ULevelActorContainer::Actors"
+    ],
+    "add": 8
+  },
+  "UNetDriver::ServerConnection": {
+    "kind": "field",
+    "class": "UNetDriver",
+    "field": "ServerConnection"
+  },
+  "UNetConnection::PlayerController": {
+    "kind": "field",
+    "class": "UPlayer",
+    "field": "PlayerController"
+  },
+  "AActor::Owner": {
+    "kind": "field",
+    "class": "AActor",
+    "field": "Owner"
+  },
+  "AActor::Instigator": {
+    "kind": "field",
+    "class": "AActor",
+    "field": "Instigator"
+  },
+  "AActor::RootComponent": {
+    "kind": "field",
+    "class": "AActor",
+    "field": "RootComponent"
+  },
+  "APickupBase::InventoryGID": {
+    "kind": "field",
+    "class": "APickupBase",
+    "field": "InventoryGID"
+  },
+  "APickupBase::LDMaxDrawDistance": {
+    "kind": "field",
+    "class": "APickupBase",
+    "field": "LDMaxDrawDistance"
+  },
+  "APickupBase::InventoryIdName": {
+    "kind": "field",
+    "class": "APickupBase",
+    "field": "InventoryIdName"
+  },
+  "APickupBase::InventoryType": {
+    "kind": "field",
+    "class": "APickupBase",
+    "field": "InventoryType"
+  },
+  "APickupBase::StackCount": {
+    "kind": "field",
+    "class": "APickupBase",
+    "field": "StackCount"
+  },
+  "APickupBase::Durability": {
+    "kind": "field",
+    "class": "APickupBase",
+    "field": "Durability"
+  },
+  "APickupBase::Priority": {
+    "kind": "field",
+    "class": "APickupBase",
+    "field": "Priority"
+  },
+  "AInventoryPickup::GunDescInfo": {
+    "kind": "field",
+    "class": "AInventoryPickup",
+    "field": "GunDescInfo"
+  },
+  "AInventoryPickup::ModularWeaponDesc": {
+    "kind": "field",
+    "class": "AInventoryPickup",
+    "field": "ModularWeaponDesc"
+  },
+  "AInventoryPickup::AttachInfo": {
+    "kind": "field",
+    "class": "AInventoryPickup",
+    "field": "AttachInfo"
+  },
+  "AInventoryPickup::PickupItemInfo": {
+    "kind": "field",
+    "class": "AInventoryPickup",
+    "field": "PickupItemInfo"
+  },
+  "AInventoryPickup::ArchiveInfo": {
+    "kind": "field",
+    "class": "AInventoryPickup",
+    "field": "ArchiveInfo"
+  },
+  "AInventoryPickup::ItemState": {
+    "kind": "field",
+    "class": "AInventoryPickup",
+    "field": "ItemState"
+  },
+  "AInventoryPickup::BigAreaName": {
+    "kind": "field",
+    "class": "AInventoryPickup",
+    "field": "BigAreaName"
+  },
+  "AInventoryPickup::ContainerSpace": {
+    "kind": "field",
+    "class": "AInventoryPickup",
+    "field": "ContainerSpace"
+  },
+  "AInventoryPickup::bIsPickupContainer": {
+    "kind": "field",
+    "class": "AInventoryPickup",
+    "field": "bIsPickupContainer"
+  },
+  "AInventoryPickup::bIsSingleItem": {
+    "kind": "field",
+    "class": "AInventoryPickup",
+    "field": "bIsSingleItem"
+  },
+  "AInventoryPickup::bIsWeaponModule": {
+    "kind": "field",
+    "class": "AInventoryPickup",
+    "field": "bIsWeaponModule"
+  },
+  "AInventoryPickup::bIsOnlySingleItem": {
+    "kind": "field",
+    "class": "AInventoryPickup",
+    "field": "bIsOnlySingleItem"
+  },
+  "FPickupAttachActorInfo::AttachActor": {
+    "kind": "field",
+    "class": "FPickupAttachActorInfo",
+    "field": "AttachActor"
+  },
+  "FPickupAttachActorInfo::AttachComponent": {
+    "kind": "field",
+    "class": "FPickupAttachActorInfo",
+    "field": "AttachComponent"
+  },
+  "FPickupAttachActorInfo::AttachSocketName": {
+    "kind": "field",
+    "class": "FPickupAttachActorInfo",
+    "field": "AttachSocketName"
+  },
+  "FPickupAttachActorInfo::RelativeLocation": {
+    "kind": "field",
+    "class": "FPickupAttachActorInfo",
+    "field": "RelativeLocation"
+  },
+  "FInventoryItemInfo::ItemID": {
+    "kind": "field",
+    "class": "FInventoryItemInfo",
+    "field": "ItemID"
+  },
+  "FInventoryItemInfo::ItemGid": {
+    "kind": "field",
+    "class": "FInventoryItemInfo",
+    "field": "ItemGid"
+  },
+  "FInventoryItemInfo::ItemCount": {
+    "kind": "field",
+    "class": "FInventoryItemInfo",
+    "field": "ItemCount"
+  },
+  "FInventoryItemInfo::ItemDurability": {
+    "kind": "field",
+    "class": "FInventoryItemInfo",
+    "field": "ItemDurability"
+  },
+  "FInventoryItemInfo::ArchiveInfo": {
+    "kind": "field",
+    "class": "FInventoryItemInfo",
+    "field": "ArchiveInfo"
+  },
+  "FInventoryItemInfo::PokerTotalPrice": {
+    "kind": "field",
+    "class": "FInventoryItemInfo",
+    "field": "PokerTotalPrice"
+  },
+  "FInventoryItemInfo::Coins": {
+    "kind": "field",
+    "class": "FInventoryItemInfo",
+    "field": "Coins"
+  },
+  "FItemArchiveInfo::EquipmentValue": {
+    "kind": "field",
+    "class": "FItemArchiveInfo",
+    "field": "EquipmentValue"
+  },
+  "FPointDropItem::Rarity": {
+    "kind": "field",
+    "class": "FPointDropItem",
+    "field": "Rarity"
+  },
+  "FPointDropItem::Price": {
+    "kind": "field",
+    "class": "FPointDropItem",
+    "field": "Price"
+  },
+  "FPointDropItem::SellPrice": {
+    "kind": "field",
+    "class": "FPointDropItem",
+    "field": "SellPrice"
+  },
+  "FItemID::Category": {
+    "kind": "field",
+    "class": "FItemID",
+    "field": "Category"
+  },
+  "FItemID::Sequence": {
+    "kind": "field",
+    "class": "FItemID",
+    "field": "Sequence"
+  },
+  "FDFMCommonItemRow::Quality": {
+    "kind": "field",
+    "class": "FDFMCommonItemRow",
+    "field": "Quality"
+  },
+  "FDFMCommonItemRow::RecyclePrice": {
+    "kind": "field",
+    "class": "FDFMCommonItemRow",
+    "field": "RecyclePrice"
+  },
+  "FDFMCommonItemRow::InitialGuidePrice": {
+    "kind": "field",
+    "class": "FDFMCommonItemRow",
+    "field": "InitialGuidePrice"
+  },
+  "AInteractorBase::InteractorName": {
+    "kind": "field",
+    "class": "AInteractorBase",
+    "field": "InteractorName"
+  },
+  "AInteractorBase::CustomInteractorType": {
+    "kind": "field",
+    "class": "AInteractorBase",
+    "field": "CustomInteractorType"
+  },
+  "AInteractorBase::ContainerSpawnPoint": {
+    "kind": "field",
+    "class": "AInteractorBase",
+    "field": "ContainerSpawnPoint"
+  },
+  "AInteractorBase::AirDropGenerator": {
+    "kind": "field",
+    "class": "AInteractorBase",
+    "field": "AirDropGenerator"
+  },
+  "AInteractorBase::bIsAmmoBox": {
+    "kind": "field",
+    "class": "AInteractorBase",
+    "field": "bIsAmmoBox"
+  },
+  "AInventoryPickupContainer::PickupBoxType": {
+    "kind": "field",
+    "class": "AInventoryPickup_Container",
+    "field": "PickupBoxType"
+  },
+  "AInventoryPickupContainer::ExtraRepInfo": {
+    "kind": "field",
+    "class": "AInventoryPickup_Container",
+    "field": "ExtraRepInfo"
+  },
+  "AInventoryPickupContainer::bClientSearchDone": {
+    "kind": "field",
+    "class": "AInventoryPickup_Container",
+    "field": "bClientSearchDone"
+  },
+  "AInventoryPickupContainer::LastLootingPlayer": {
+    "kind": "field",
+    "class": "AInventoryPickup_Container",
+    "field": "LastLootingPlayer"
+  },
+  "AInventoryPickupContainer::SearchDonePlayers": {
+    "kind": "field",
+    "class": "AInventoryPickup_Container",
+    "field": "SearchDonePlayer"
+  },
+  "AInventoryPickupContainer::bIsEmpty": {
+    "kind": "field",
+    "class": "AInventoryPickup_Container",
+    "field": "bIsEmpty"
+  },
+  "AInventoryPickupDeadBody::PlayerNameBuffer": {
+    "kind": "field",
+    "class": "AInventoryPickup_DeadBody",
+    "field": "PlayerName_Buffer"
+  },
+  "AInventoryPickupDeadBody::PlayerName": {
+    "kind": "field",
+    "class": "AInventoryPickup_DeadBody",
+    "field": "PlayerName"
+  },
+  "AInventoryPickupDeadBody::bIsAI": {
+    "kind": "field",
+    "class": "AInventoryPickup_DeadBody",
+    "field": "bIsAI"
+  },
+  "AInventoryPickupDeadBody::bLooted": {
+    "kind": "field",
+    "class": "AInventoryPickup_DeadBody",
+    "field": "bLooted"
+  },
+  "AInventoryPickupOpenBox::BoxId": {
+    "kind": "field",
+    "class": "AInventoryPickup_OpenBox",
+    "field": "boxId"
+  },
+  "AInventoryPickupOpenBox::BoxLevel": {
+    "kind": "field",
+    "class": "AInventoryPickup_OpenBox",
+    "field": "BoxLevel"
+  },
+  "AInventoryPickupOpenBox::bIsOpened": {
+    "kind": "field",
+    "class": "AInventoryPickup_OpenBox",
+    "field": "bIsOpened"
+  },
+  "AInventoryPickupOpenBox::bIsOpening": {
+    "kind": "field",
+    "class": "AInventoryPickup_OpenBox",
+    "field": "bIsOpening"
+  },
+  "AInventoryPickupOpenBox::bHasOpened": {
+    "kind": "field",
+    "class": "AInventoryPickup_OpenBox",
+    "field": "bHasOpened"
+  },
+  "AInteractorSingleItemContainer::BoxId": {
+    "kind": "field",
+    "class": "AInteractor_SingleItemContainer",
+    "field": "boxId"
+  },
+  "AInteractorSingleItemContainer::bFirstOpened": {
+    "kind": "field",
+    "class": "AInteractor_SingleItemContainer",
+    "field": "bFirstOpened"
+  },
+  "AInteractorSingleItemContainer::SIContainerType": {
+    "kind": "field",
+    "class": "AInteractor_SingleItemContainer",
+    "field": "SIContainerType"
+  },
+  "AInteractorSingleItemContainer::CachedOpenBox": {
+    "kind": "field",
+    "class": "AInteractor_SingleItemContainer",
+    "field": "CachedOpenBox"
+  },
+  "AInteractorSingleItemContainer::bFinished": {
+    "kind": "field",
+    "class": "AInteractor_SingleItemContainer",
+    "field": "bFinished"
+  },
+  "AInteractorSingleItemContainer::bSafeBoxUnlocked": {
+    "kind": "field",
+    "class": "AInteractor_SingleItemContainer",
+    "field": "bSafeBoxUnlocked"
+  },
+  "APawn::AIControllerClass": {
+    "kind": "field",
+    "class": "APawn",
+    "field": "AIControllerClass"
+  },
+  "APawn::PlayerState": {
+    "kind": "field",
+    "class": "APawn",
+    "field": "PlayerState"
+  },
+  "APawn::Controller": {
+    "kind": "field",
+    "class": "APawn",
+    "field": "Controller"
+  },
+  "AController::PlayerState": {
+    "kind": "field",
+    "class": "AController",
+    "field": "PlayerState"
+  },
+  "AController::Pawn": {
+    "kind": "field",
+    "class": "AController",
+    "field": "Pawn"
+  },
+  "AController::CHARACTER": {
+    "kind": "field",
+    "class": "AController",
+    "field": "CHARACTER"
+  },
+  "ADFMAIController::DFMCharacter": {
+    "kind": "field",
+    "class": "ADFMAIController",
+    "field": "DFMCharacter"
+  },
+  "ADFMAIController::DFMAICharacter": {
+    "kind": "field",
+    "class": "ADFMAIController",
+    "field": "DFMAICharacter"
+  },
+  "APlayerState::PlayerName": {
+    "kind": "field",
+    "class": "APlayerState",
+    "field": "PlayerName"
+  },
+  "APlayerState::PlayerNamePrivate": {
+    "kind": "field",
+    "class": "APlayerState",
+    "field": "PlayerNamePrivate"
+  },
+  "APlayerController::ControlRotation": {
+    "kind": "field",
+    "class": "AController",
+    "field": "ControlRotation"
+  },
+  "APlayerCameraManager::CameraCachePrivate": {
+    "kind": "field",
+    "class": "APlayerCameraManager",
+    "field": "CameraCachePrivate"
+  },
+  "APlayerCameraManager::POV": {
+    "kind": "sum",
+    "parts": [
+      "APlayerCameraManager::CameraCachePrivate",
+      "FCameraCacheEntry::POV"
+    ]
+  },
+  "FCameraCacheEntry::POV": {
+    "kind": "field",
+    "class": "FCameraCacheEntry",
+    "field": "POV"
+  },
+  "USceneComponent::RelativeLocation": {
+    "kind": "field",
+    "class": "USceneComponent",
+    "field": "RelativeLocation"
+  },
+  "USceneComponent::ComponentVelocity": {
+    "kind": "field",
+    "class": "USceneComponent",
+    "field": "ComponentVelocity"
+  },
+  "USkinnedMeshComponent::SkeletalMesh": {
+    "kind": "field",
+    "class": "USkinnedMeshComponent",
+    "field": "SkeletalMesh"
+  },
+  "USkeletalMeshComponent::CachedBoneSpaceTransforms": {
+    "kind": "field",
+    "class": "USkeletalMeshComponent",
+    "field": "CachedBoneSpaceTransforms"
+  },
+  "USkeletalMeshComponent::CachedComponentSpaceTransforms": {
+    "kind": "field",
+    "class": "USkeletalMeshComponent",
+    "field": "CachedComponentSpaceTransforms"
+  },
+  "USkeletalMesh::Skeleton": {
+    "kind": "field",
+    "class": "USkeletalMesh",
+    "field": "Skeleton"
+  },
+  "USkeleton::BoneTree": {
+    "kind": "field",
+    "class": "USkeleton",
+    "field": "BoneTree"
+  },
+  "USkeleton::RefLocalPoses": {
+    "kind": "field",
+    "class": "USkeleton",
+    "field": "RefLocalPoses"
+  },
+  "FBoneNode::Name": {
+    "kind": "field",
+    "class": "FBoneNode",
+    "field": "Name"
+  },
+  "FBoneNode::ParentIndex": {
+    "kind": "field",
+    "class": "FBoneNode",
+    "field": "ParentIndex"
+  },
+  "FBoneNode::Stride": {
+    "kind": "size",
+    "class": "FBoneNode"
+  },
+  "UCharacterMovementComponent::MaxWalkSpeed": {
+    "kind": "field",
+    "class": "UCharacterMovementComponent",
+    "field": "MaxWalkSpeed"
+  },
+  "AGPCharacterBase::LastIsDead": {
+    "kind": "field",
+    "class": "AGPCharacterBase",
+    "field": "LastIsDead"
+  },
+  "AGPCharacterBase::bIsAILab": {
+    "kind": "field",
+    "class": "AGPCharacterBase",
+    "field": "bIsAILab"
+  },
+  "AGPCharacterBase::bIsPlayerAI": {
+    "kind": "field",
+    "class": "AGPCharacterBase",
+    "field": "bIsPlayerAI"
+  },
+  "AGPCharacterBase::bIsPlayerAI_SOL": {
+    "kind": "field",
+    "class": "AGPCharacterBase",
+    "field": "bIsPlayerAI_SOL"
+  },
+  "AGPCharacterBase::CapsuleRadius": {
+    "kind": "field",
+    "class": "AGPCharacterBase",
+    "field": "CapsuleRadius"
+  },
+  "AGPCharacterBase::CapsuleHalfHeight": {
+    "kind": "field",
+    "class": "AGPCharacterBase",
+    "field": "CapsuleHalfHeight"
+  },
+  "AGPCharacterBase::HealthComp": {
+    "kind": "field",
+    "class": "AGPCharacterBase",
+    "field": "HealthComp"
+  },
+  "AGPCharacterBase::TeamComp": {
+    "kind": "field",
+    "class": "AGPCharacterBase",
+    "field": "TeamComp"
+  },
+  "AGPCharacterBase::Blackboard": {
+    "kind": "field",
+    "class": "AGPCharacterBase",
+    "field": "Blackboard"
+  },
+  "AGPCharacterBase::CacheCurWeapon": {
+    "kind": "field",
+    "class": "AGPCharacterBase",
+    "field": "CacheCurWeapon"
+  },
+  "AWeaponBase::GPWeaponDataComponentList": {
+    "kind": "field",
+    "class": "AWeaponBase",
+    "field": "GPWeaponDataComponentList"
+  },
+  "AWeaponBase::GPWeaponDataComponentMap": {
+    "kind": "field",
+    "class": "AWeaponBase",
+    "field": "GPWeaponDataComponentMap"
+  },
+  "UGPBlackboardComponent::IsAI": {
+    "kind": "field",
+    "class": "UGPBlackboardComponent",
+    "field": "IsAI"
+  },
+  "UGPBlackboardComponent::bIsKnockedDown": {
+    "kind": "field",
+    "class": "UGPBlackboardComponent",
+    "field": "bIsKnockedDown"
+  },
+  "UGPBlackboardComponent::bIsFiring": {
+    "kind": "field",
+    "class": "UGPBlackboardComponent",
+    "field": "bIsFiring"
+  },
+  "UGPBlackboardComponent::bIsLeftWeaponFiring": {
+    "kind": "field",
+    "class": "UGPBlackboardComponent",
+    "field": "bIsLeftWeaponFiring"
+  },
+  "UGPBlackboardComponent::bPressFireButton": {
+    "kind": "field",
+    "class": "UGPBlackboardComponent",
+    "field": "bPressFireButton"
+  },
+  "UGPBlackboardComponent::bPressLeftFireButton": {
+    "kind": "field",
+    "class": "UGPBlackboardComponent",
+    "field": "bPressLeftFireButton"
+  },
+  "UGPHealthDataComponent::HealthMAX": {
+    "kind": "field",
+    "class": "UGPHealthDataComponent",
+    "field": "HealthMAX"
+  },
+  "UGPHealthDataComponent::HealthSet": {
+    "kind": "field",
+    "class": "UGPHealthDataComponent",
+    "field": "HealthSet"
+  },
+  "UGPAttributeSetHealth::Health": {
+    "kind": "field",
+    "class": "UGPAttributeSetHealth",
+    "field": "Health"
+  },
+  "UGPAttributeSetHealth::MaxHealth": {
+    "kind": "field",
+    "class": "UGPAttributeSetHealth",
+    "field": "MaxHealth"
+  },
+  "UGPAttributeSetHealth::ArmorHealth": {
+    "kind": "field",
+    "class": "UGPAttributeSetHealth",
+    "field": "ArmorHealth"
+  },
+  "UGPAttributeSetHealth::MaxArmorHealth": {
+    "kind": "field",
+    "class": "UGPAttributeSetHealth",
+    "field": "MaxArmorHealth"
+  },
+  "UGPAttributeSetHealth::HelmetArmorHealth": {
+    "kind": "field",
+    "class": "UGPAttributeSetHealth",
+    "field": "HelmetArmorHealth"
+  },
+  "UGPAttributeSetHealth::MaxHelmetArmorHealth": {
+    "kind": "field",
+    "class": "UGPAttributeSetHealth",
+    "field": "MaxHelmetArmorHealth"
+  },
+  "FGPGameplayAttributeData::BaseValue": {
+    "kind": "field",
+    "class": "FGPGameplayAttributeData",
+    "field": "BaseValue"
+  },
+  "FGPGameplayAttributeData::CurrentValue": {
+    "kind": "field",
+    "class": "FGPGameplayAttributeData",
+    "field": "CurrentValue"
+  },
+  "UGPTeamComponent::TeamID": {
+    "kind": "field",
+    "class": "UGPTeamComponent",
+    "field": "TeamID"
+  },
+  "UGPTeamComponent::CampId": {
+    "kind": "field",
+    "class": "UGPTeamComponent",
+    "field": "CampId"
+  },
+  "AGPPlayerState::bIsPlayerAI": {
+    "kind": "field",
+    "class": "AGPPlayerState",
+    "field": "bIsPlayerAI"
+  },
+  "AGPPlayerState::bIsAILabAI": {
+    "kind": "field",
+    "class": "AGPPlayerState",
+    "field": "bIsAILabAI"
+  },
+  "AGPPlayerState::TeamID": {
+    "kind": "field",
+    "class": "AGPPlayerState",
+    "field": "TeamID"
+  },
+  "AGPPlayerState::Camp": {
+    "kind": "field",
+    "class": "AGPPlayerState",
+    "field": "Camp"
+  },
+  "UEngine::GameViewport": {
+    "kind": "field",
+    "class": "UEngine",
+    "field": "GameViewport"
+  },
+  "UGameViewportClient::World": {
+    "kind": "field",
+    "class": "UGameViewportClient",
+    "field": "World"
+  },
+  "UGameViewportClient::GameInstance": {
+    "kind": "field",
+    "class": "UGameViewportClient",
+    "field": "GameInstance"
+  },
+  "UWorld::PersistentLevel": {
+    "kind": "field",
+    "class": "UWorld",
+    "field": "PersistentLevel"
+  },
+  "UWorld::OwningGameInstance": {
+    "kind": "field",
+    "class": "UWorld",
+    "field": "OwningGameInstance"
+  },
+  "AGameStateBase::PlayerArray": {
+    "kind": "field",
+    "class": "AGameStateBase",
+    "field": "PlayerArray"
+  },
+  "APlayerState::PawnPrivate": {
+    "kind": "field",
+    "class": "APlayerState",
+    "field": "PawnPrivate"
+  },
+  "ULevel::OwningWorld": {
+    "kind": "field",
+    "class": "ULevel",
+    "field": "OwningWorld"
+  },
+  "ADFMCharacter::CharacterEquipComponentCache": {
+    "kind": "field",
+    "class": "ADFMCharacter",
+    "field": "CharacterEquipComponentCache"
+  },
+  "ADFMCharacter::DFMHealthDataComponent": {
+    "kind": "field",
+    "class": "ADFMCharacter",
+    "field": "DFMHealthDataComponent"
+  },
+  "ADFMPlayerState::HeroID": {
+    "kind": "field",
+    "class": "ADFMPlayerState",
+    "field": "HeroID"
+  },
+  "AWeaponBase::WeaponID": {
+    "kind": "field",
+    "class": "AWeaponBase",
+    "field": "WeaponID"
+  },
+  "AActor::InstanceComponents": {
+    "kind": "field",
+    "class": "AActor",
+    "field": "InstanceComponents"
+  },
+  "AActor::BlueprintCreatedComponents": {
+    "kind": "field",
+    "class": "AActor",
+    "field": "BlueprintCreatedComponents"
+  },
+  "USceneComponent::AttachParent": {
+    "kind": "field",
+    "class": "USceneComponent",
+    "field": "AttachParent"
+  },
+  "USceneComponent::AttachSocketName": {
+    "kind": "field",
+    "class": "USceneComponent",
+    "field": "AttachSocketName"
+  },
+  "USceneComponent::RelativeRotation": {
+    "kind": "field",
+    "class": "USceneComponent",
+    "field": "RelativeRotation"
+  },
+  "USceneComponent::RelativeScale3D": {
+    "kind": "field",
+    "class": "USceneComponent",
+    "field": "RelativeScale3D"
+  },
+  "FEncVector::EncHandler": {
+    "kind": "field",
+    "class": "FEncVector",
+    "field": "EncHandler"
+  },
+  "FEncHandler::bEncrypted": {
+    "kind": "field",
+    "class": "FEncHandler",
+    "field": "bEncrypted"
+  },
+  "FEncTransform::EncHandler": {
+    "kind": "field",
+    "class": "FEncTransform",
+    "field": "EncHandler"
+  },
+  "UCharacterEquipComponent::EquipmentInfoArray": {
+    "kind": "field",
+    "class": "UCharacterEquipComponent",
+    "field": "EquipmentInfoArray"
+  },
+  "FEquipmentInfo::ItemID": {
+    "kind": "field",
+    "class": "FEquipmentInfo",
+    "field": "ItemID"
+  },
+  "FMinimalViewInfo::Location": {
+    "kind": "field",
+    "class": "FMinimalViewInfo",
+    "field": "Location"
+  },
+  "FMinimalViewInfo::Rotation": {
+    "kind": "field",
+    "class": "FMinimalViewInfo",
+    "field": "Rotation"
+  },
+  "FMinimalViewInfo::FOV": {
+    "kind": "field",
+    "class": "FMinimalViewInfo",
+    "field": "FOV"
+  },
+  "FEquipmentInfo::Size": {
+    "kind": "size",
+    "class": "FEquipmentInfo"
+  },
+  "FTransform::Size": {
+    "kind": "size",
+    "class": "FTransform"
+  },
+  "FEncTransform::Size": {
+    "kind": "size",
+    "class": "FEncTransform"
+  },
+  "FEncVector::Size": {
+    "kind": "size",
+    "class": "FEncVector"
+  },
+  "Global::GEngine": {
+    "kind": "global",
+    "field": "Engine"
+  },
+  "Global::ProcessEvent": {
+    "kind": "global",
+    "field": "ProcessEvent"
+  },
+  "UObject::ObjectFlags": {
+    "kind": "raw",
+    "namespace": "UObject",
+    "field": "ObjectFlags"
+  },
+  "ACharacter::Mesh": {
+    "kind": "field",
+    "class": "ACHARACTER",
+    "field": "Mesh"
+  },
+  "ACharacter::CharacterMovement": {
+    "kind": "field",
+    "class": "ACHARACTER",
+    "field": "CharacterMovement"
+  },
+  "ACharacter::CapsuleComponent": {
+    "kind": "field",
+    "class": "ACHARACTER",
+    "field": "CapsuleComponent"
+  },
+  "ACharacter::CrouchedEyeHeight": {
+    "kind": "field",
+    "class": "ACHARACTER",
+    "field": "CrouchedEyeHeight"
+  },
+  "ULevel::NativeActorSearchBegin": {
+    "kind": "size",
+    "class": "UObject"
+  },
+  "USceneComponent::FlagsByte": {
+    "kind": "field",
+    "class": "USceneComponent",
+    "field": "bAbsoluteLocation"
+  },
+  "UCharacterEquipComponent::EquipedArmorInfoArray": {
+    "kind": "field",
+    "class": "UCharacterEquipComponent",
+    "field": "EquipedArmorInfoArray"
+  },
+  "FArmorInfo::ItemID": {
+    "kind": "field",
+    "class": "FArmorInfo",
+    "field": "ItemID"
+  },
+  "FArmorInfo::ArmorHP": {
+    "kind": "field",
+    "class": "FArmorInfo",
+    "field": "ArmorHP"
+  },
+  "FArmorInfo::MaxArmorHP": {
+    "kind": "field",
+    "class": "FArmorInfo",
+    "field": "MaxArmorHP"
+  },
+  "FArmorInfo::Durability": {
+    "kind": "field",
+    "class": "FArmorInfo",
+    "field": "Durability"
+  },
+  "FArmorInfo::MaxDurability": {
+    "kind": "field",
+    "class": "FArmorInfo",
+    "field": "MaxDurability"
+  },
+  "FArmorInfo::SrcMaxDurability": {
+    "kind": "field",
+    "class": "FArmorInfo",
+    "field": "SrcMaxDurability"
+  },
+  "FArmorInfo::ArmorLevel": {
+    "kind": "field",
+    "class": "FArmorInfo",
+    "field": "ArmorLevel"
+  },
+  "ADFMCharacter::DefaultHeroID": {
+    "kind": "field",
+    "class": "ADFMCharacter",
+    "field": "DefaultHeroID"
+  },
+  "ADFMCharacter::CharacterFashionComponent": {
+    "kind": "field",
+    "class": "ADFMCharacter",
+    "field": "CharacterFashionComponent"
+  },
+  "UDFMCharacterFashionComponent::currentCharacterHeroID": {
+    "kind": "field",
+    "class": "UDFMCharacterFashionComponent",
+    "field": "currentCharacterHeroID"
+  },
+  "FTransform::Rotation": {
+    "kind": "field",
+    "class": "FTransform",
+    "field": "Rotation"
+  },
+  "FTransform::translation": {
+    "kind": "field",
+    "class": "FTransform",
+    "field": "translation"
+  },
+  "FTransform::Scale3D": {
+    "kind": "field",
+    "class": "FTransform",
+    "field": "Scale3D"
+  },
+  "FArmorInfo::Size": {
+    "kind": "size",
+    "class": "FArmorInfo"
+  }
+}

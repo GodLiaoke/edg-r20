@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CADisableMinimumFrameDurationOnPhone</key>
+	<true/>
+	<key>CFBundleDisplayName</key>
+	<string>樱</string>
+	<key>CFBundleName</key>
+	<string>樱</string>
+	<key>DopamineCoreVersion</key>
+	<string>3.0.12</string>
+	<key>LSSupportsOpeningDocumentsInPlace</key>
+	<true/>
+	<key>SakuraBuild</key>
+	<string>sakura-hanabi-roothide-r20-transport</string>
+	<key>SakuraHanaBiCommit</key>
+	<string>1eb768cd04c3a4b5dd5b9a4f13b51052d4a713df</string>
+	<key>SakuraRootHideVersion</key>
+	<string>3.0.12-29</string>
+	<key>UIApplicationSceneManifest</key>
+	<dict>
+		<key>UIApplicationSupportsMultipleScenes</key>
+		<false/>
+		<key>UISceneConfigurations</key>
+		<dict>
+			<key>UIWindowSceneSessionRoleApplication</key>
+			<array>
+				<dict>
+					<key>UISceneConfigurationName</key>
+					<string>Default Configuration</string>
+					<key>UISceneDelegateClassName</key>
+					<string>DOSceneDelegate</string>
+				</dict>
+			</array>
+		</dict>
+	</dict>
+	<key>UIFileSharingEnabled</key>
+	<true/>
+	<key>UIViewControllerBasedStatusBarAppearance</key>
+	<true/>
+	<key>CFBundleVersion</key>
+	<string>346</string>
+	<key>CFBundleShortVersionString</key>
+	<string>3.3.16</string>
+</dict>
+</plist>

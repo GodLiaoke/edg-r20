@@ -1,0 +1,10 @@
+flowchart LR
+  A[最终 IPA Mach-O] --> B[客户端运行时读取 __TEXT]
+  A --> C[macho_auth_hash.py 读取 __TEXT]
+  B --> D[域字节 + NUL]
+  C --> D
+  D --> E[一致的 SHA-256]
+  E --> F[/v1/activate build tuple]
+  F --> G{后端活动摘要匹配}
+  G -->|是| H[签名激活响应]
+  G -->|否| I[签名 BUILD_REJECTED + request_id]

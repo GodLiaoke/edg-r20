@@ -1,0 +1,120 @@
+Sakura RootHide HanaBi R20 transport verification
+date: 2026-11-04 Asia/Shanghai
+
+branch/field:
+  R19 selective-core Hikari branch -> R20 transport-identity branch
+  identity field: Payload/SakuraRuntime.app/SakuraRuntime
+  bundle field: com.sakura.runtime.client, version 3.3.16 (346)
+  resource field: runtime01..05.dat and package01..05.dat
+  Mach-O field: Core01..04.dylib and Engine01..10.framework
+  signature field: valid ad-hoc CodeDirectory for app and every nested Mach-O;
+    privileged entitlements preserved; Apple TeamIdentifier remains unset
+
+artifacts:
+  MODIFIED_FILE=/Users/caibai/Downloads/ESPOnlyPureTrollLive-v322-selfhost-107151233149/Sakura-RootHide-HanaBi-r20-transport/SakuraRuntime-3.3.16.ipa
+  BUILD_IPA=/Users/caibai/Downloads/ESPOnlyPureTrollLive-v322-selfhost-107151233149/Sakura-RootHide-HanaBi-r20-transport/樱-R20-Transport.ipa
+  DIFF_FILE=/Users/caibai/Downloads/ESPOnlyPureTrollLive-v322-selfhost-107151233149/Sakura-R19-to-R20.patch
+  VERIFICATION=/Users/caibai/Downloads/ESPOnlyPureTrollLive-v322-selfhost-107151233149/Sakura-RootHide-HanaBi-r20-transport/VERIFICATION.txt
+  ROLLBACK=/Users/caibai/Downloads/ESPOnlyPureTrollLive-v322-selfhost-107151233149/Sakura-RootHide-HanaBi-r20-transport/ROLLBACK.sh
+
+BASELINE
+  command:
+    inspect 樱-R19-Hikari20.ipa with Python zipfile/plistlib and codesign/ldid
+  input:
+    /Users/caibai/Downloads/ESPOnlyPureTrollLive-v322-selfhost-107151233149/Sakura-RootHide-HanaBi-r20-transport/樱-R19-Hikari20.ipa
+  literal output/result:
+    BASELINE_IDENTIFIER=com.cb.esponly.puretroll.live
+    BASELINE_EXECUTABLE=ESPOnlyPureTrollLive
+    BASELINE_WRAPPER=Payload/Dopamine.app
+    BASELINE_BLOCKED_NAMES=163
+    BASELINE_ZIP_CRC=PASS
+    BASELINE_SHA256=40af6421b11c0056cd75dbffc20e172bcb2a1461ce509c1d30c77c49c1b7a63e
+    code object is not signed at all; In architecture: arm64
+    BASELINE_CODESIGN_EXIT=1
+    BASELINE_ENTITLEMENT_ID=com.cb.esponly.puretroll.live
+    TeamIdentifier=not set
+  exit status: inspection 0; strict signature verification 1
+
+MODIFIED
+  command:
+    HIKARI20_INCREMENTAL=1 ./Tools/build_hikari20_ipa.sh
+  input:
+    R20 Release arm64, iPhoneOS 26.5 SDK, Hikari clang 20.1.5
+  literal output/result:
+    HIKARI20 R20 TRANSPORT BUILD PASS
+    compiler=clang 20.1.5 dfb9a48616df758fae88acf7fc426b9b208ba30d
+    profile=selective-core-hikari20 modules=off
+    translation_units=175
+    binary_sha256=c9c40588a827020cd1d61d41fe41cb902686af95d3b4c7e3e352e86febf2f326
+    ipa_sha256=1429a44893803049328385d26b52612fd7b548200417fae1a37b96e11b6a4950
+  exit status: 0
+
+  command:
+    unzip -tq 樱-R20-Transport.ipa
+    codesign --verify --deep --strict --verbose=2 Payload/SakuraRuntime.app
+    ldid -e Payload/SakuraRuntime.app/SakuraRuntime
+    scan ZIP central-directory names and all Mach-O load commands
+  input:
+    final R20 IPA extracted into an independent temporary directory
+  literal output/result:
+    No errors detected in compressed data of 樱-R20-Transport.ipa.
+    Payload/SakuraRuntime.app: valid on disk
+    Payload/SakuraRuntime.app: satisfies its Designated Requirement
+    ZIP_CRC=PASS
+    CENTRAL_BLOCKED_NAMES=0
+    IDENTIFIER=com.sakura.runtime.client
+    EXECUTABLE=SakuraRuntime
+    VERSION=3.3.16 (346)
+    IPA_SHA256=1429a44893803049328385d26b52612fd7b548200417fae1a37b96e11b6a4950
+    ENTITLEMENT_ID=com.sakura.runtime.client
+    ENTITLEMENT_PLATFORM=true
+    CodeDirectory flags=0x2(adhoc)
+    Signature=adhoc
+    TeamIdentifier=not set
+    OLD_LINKS_COUNT=0
+  exit status: 0
+
+  command:
+    python3 Tools/run_bootstrap_policy_tests.py
+    python3 Tools/run_security_scan_tests.py
+    python3 Tools/run_hanabi_tests.py /tmp/sakura-hanabi-r20
+    python3 Tools/run_direct_memory_tests.py
+    python3 Tools/run_hud_lifecycle_tests.py
+    python3 Tools/run_hud_recovery_tests.py
+    python3 Tools/run_detail_reader_tests.py
+    python3 Tools/run_weapon_name_tests.py
+  input:
+    R20 transport changes against the existing launcher, HUD, direct-memory,
+    entity-detail and weapon-name implementations
+  literal output/result:
+    PASSWORD PASS; CONFIG PASS; BOOTLOGO PASS
+    SECURITY GATE PASS: 10 unique checks
+    ANIMATION PASS: 22 layers, 181 poses
+    BINDINGS PASS: 41 settings
+    INPUT PASS: 26 real toggle taps, 10 real slider drags and 1 selection
+    PRIMITIVES/SELFTEST/FRAME/TRANSFER/LIFETIME/CONCURRENCY PASS
+    LIFECYCLE PASS; STABLE TARGET PASS; RECOVERY PASS; DIAGNOSTICS PASS
+    DETAILS/COMPONENT/POSE PASS
+    WEAPON TABLE PASS: entries=171 observed_log_ids=23 raw_id_labels=0
+  exit status: 0
+
+ROLLBACK
+  command:
+    rsync an independent R20 source copy, then ./ROLLBACK.sh COPY
+    hash every restored file against Sakura-RootHide-HanaBi-r19-hikari20
+  input:
+    independent R20 copy plus Sakura-R19-to-R20.patch
+  literal output/result:
+    ROLLBACK PASS
+    RESTORED_VERSION=3.3.15 (345)
+    RESTORED_BUILD=sakura-hanabi-roothide-r19-hikari20-selective-core
+    RESTORED_BUNDLE=com.cb.esponly.puretroll.live
+    RESTORED_EXECUTABLE=ESPOnlyPureTrollLive
+    BASE_HASH=357cf20fb575b4f6e648a3f37fb22053d2a44d43a4cbba44bc4c618afbca1463
+    RESTORED_HASH=357cf20fb575b4f6e648a3f37fb22053d2a44d43a4cbba44bc4c618afbca1463
+    HASH_MATCH=true
+  exit status: 0
+  restored behavior/status:
+    R19 wrapper, executable, bundle identity, resource names, package script,
+    entitlement identity and integrity checks restored byte-for-byte; formal R20
+    tree remains modified.

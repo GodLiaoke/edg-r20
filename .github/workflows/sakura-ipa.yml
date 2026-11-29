@@ -1,0 +1,205 @@
+name: sakura-r20-ipa
+
+# Builds 樱-R20-Transport.ipa on a GitHub-hosted macOS runner.
+# The Hikari/DeClang obfuscating toolchain cannot be shipped here, so this
+# workflow uses the standard Apple clang path: same targets, same transport
+# renaming, no binary obfuscation.
+
+on:
+  workflow_dispatch:
+    inputs:
+      upload_debug:
+        description: 'Upload xcodebuild log and staged app on failure'
+        type: boolean
+        default: true
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**/*.md'
+      - '.gitignore'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sakura-r20-ipa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-14
+    timeout-minutes: 150
+    env:
+      SCHEME_TARGET: Dopamine
+      PRODUCTS: ${{ github.workspace }}/Build/ci/Build/Products/Release-iphoneos
+      XCODEBUILD_LOG: ${{ github.workspace }}/Build/xcodebuild.log
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: false
+          fetch-depth: 1
+
+      - name: Select Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: '16.2'
+
+      - name: Toolchain (Procursus ldid + GNU make)
+        uses: dhinakg/procursus-action@main
+        with:
+          packages: ldid findutils sed coreutils make
+
+      - name: Toolchain check
+        run: |
+          set -eux
+          brew install make
+          echo "$(brew --prefix make)/libexec/gnubin" >> "$GITHUB_PATH"
+          export PATH="$(brew --prefix make)/libexec/gnubin:$PATH"
+          make --version | head -1
+          command -v ldid && (ldid -h 2>&1 | head -2 || true)
+          xcodebuild -version
+          python3 --version
+          echo "SAKURA_LDID=$(command -v ldid)" >> "$GITHUB_ENV"
+
+      - name: Preflight (source tree)
+        run: python3 Tools/ci_preflight.py
+
+      - name: Stage upstream Dopamine 3.0.12 runtime
+        run: |
+          set -eux
+          python3 Tools/prepare_dependencies.py
+          python3 Tools/ci_preflight.py --after-deps
+
+      - name: Build patched libroothider (Sakura sandbox policy)
+        run: |
+          set -eux
+          make -C BaseBin/libroothider -B
+          ldid -Cadhoc -S BaseBin/libroothider/libroothider.dylib
+          cp BaseBin/libroothider/libroothider.dylib BaseBin/.build/libroothider.dylib
+          shasum -a 256 BaseBin/.build/libroothider.dylib
+
+      - name: Show build targets
+        run: |
+          set -eux
+          xcodebuild -project Application/Dopamine.xcodeproj -list > Build-targets.txt || true
+          cat Build-targets.txt
+
+      - name: Build app
+        run: |
+          set -eux
+          mkdir -p Build
+          COMMON=(
+            -project Application/Dopamine.xcodeproj
+            -configuration Release
+            -sdk iphoneos
+            -derivedDataPath "$PWD/Build/ci"
+            ARCHS=arm64
+            IPHONEOS_DEPLOYMENT_TARGET=15.0
+            CODE_SIGNING_ALLOWED=NO
+            CODE_SIGNING_REQUIRED=NO
+            CODE_SIGN_IDENTITY=
+            'OTHER_LDFLAGS=$(inherited) -framework IOSurface -framework UIKit -framework CoreGraphics -framework CoreImage -framework ImageIO -framework LocalAuthentication -framework Photos'
+          )
+          # The project ships no shared scheme; Xcode auto-creates one per target.
+          # Prefer -scheme (what the author's Hikari build uses), fall back to -target.
+          run_build() {
+            set +e
+            xcodebuild "$@" "${COMMON[@]}" build > "$XCODEBUILD_LOG" 2>&1
+            local status=$?
+            set -e
+            return $status
+          }
+          if run_build -scheme "$SCHEME_TARGET"; then
+            echo "built with -scheme $SCHEME_TARGET"
+          else
+            echo "scheme build failed, retrying with -target $SCHEME_TARGET" >&2
+            cp "$XCODEBUILD_LOG" "$XCODEBUILD_LOG.scheme"
+            run_build -target "$SCHEME_TARGET"
+            echo "built with -target $SCHEME_TARGET"
+          fi
+          tail -n 60 "$XCODEBUILD_LOG"
+
+      - name: Stage app bundle prerequisites
+        run: |
+          set -eux
+          APP="$PRODUCTS/SakuraRuntime.app"
+          if [ ! -d "$APP" ]; then
+            echo "expected app bundle missing: $APP" >&2
+            ls -la "$PRODUCTS" || true
+            exit 1
+          fi
+          mkdir -p "$APP/Frameworks"
+
+          # exploit frameworks built as targets
+          for fw in "$PRODUCTS"/*.framework; do
+            [ -d "$fw" ] || continue
+            name="$(basename "$fw")"
+            [ -d "$APP/Frameworks/$name" ] || cp -a "$fw" "$APP/Frameworks/$name"
+          done
+
+          # palera1n ships as a prebuilt framework in RuntimeDependencies
+          for fw in Application/RuntimeDependencies/Frameworks/*.framework; do
+            [ -d "$fw" ] || continue
+            name="$(basename "$fw")"
+            [ -d "$APP/Frameworks/$name" ] || cp -a "$fw" "$APP/Frameworks/$name"
+          done
+
+          # injected/loaded dylibs the transport step renames (Core01..04)
+          for lib in libjailbreak libchoma libxpf libroothider; do
+            if [ -f "BaseBin/.build/$lib.dylib" ] && [ ! -f "$APP/$lib.dylib" ]; then
+              cp "BaseBin/.build/$lib.dylib" "$APP/$lib.dylib"
+            fi
+          done
+
+          # jailbreak packages + bootstraps the app installs on device
+          for f in Application/Dopamine/Resources/*.deb; do
+            cp -n "$f" "$APP/" || true
+          done
+          for f in Application/Dopamine/Resources/bootstrap_*.tar.zst; do
+            [ -f "$f" ] && cp -n "$f" "$APP/" || true
+          done
+          for f in BaseBin/basebin.tar BaseBin/basebin.tc; do
+            [ -f "$f" ] && cp -n "$f" "$APP/" || true
+          done
+          cp -n Application/Dopamine/Resources/Dopamine.roothide "$APP/" || true
+
+          ls -la "$APP" "$APP/Frameworks"
+
+      - name: Package transport IPA
+        run: |
+          set -eux
+          mkdir -p dist
+          python3 Tools/package_ipa.py "$PRODUCTS/SakuraRuntime.app" "dist/樱-R20-Transport.ipa"
+          unzip -tq "dist/樱-R20-Transport.ipa"
+          shasum -a 256 dist/*.ipa | tee dist/SHA256SUMS.txt
+
+      - name: Collect diagnostics
+        if: failure() && (github.event_name == 'push' || inputs.upload_debug)
+        run: |
+          set -x
+          mkdir -p Build/diagnostics
+          cp "$XCODEBUILD_LOG" Build/diagnostics/ 2>/dev/null || true
+          cp Build-targets.txt Build/diagnostics/ 2>/dev/null || true
+          [ -d "$PRODUCTS/SakuraRuntime.app" ] && ditto -c -k --keepParent "$PRODUCTS/SakuraRuntime.app" Build/diagnostics/SakuraRuntime.app.zip || true
+          ls -la Build/diagnostics
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: sakura-r20-ipa
+          path: |
+            dist/*.ipa
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload diagnostics
+        if: failure() && (github.event_name == 'push' || inputs.upload_debug)
+        uses: actions/upload-artifact@v4
+        with:
+          name: sakura-r20-diagnostics
+          path: Build/diagnostics/
+          if-no-files-found: warn
+          retention-days: 7

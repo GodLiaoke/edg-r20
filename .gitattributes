@@ -1,0 +1,33 @@
+# keep C/C++/ObjC/shell/python/pbxproj text as LF so macOS runners can execute it
+*.c        text eol=lf
+*.h        text eol=lf
+*.m        text eol=lf
+*.mm       text eol=lf
+*.cpp      text eol=lf
+*.hpp      text eol=lf
+*.swift    text eol=lf
+*.sh       text eol=lf
+*.py       text eol=lf
+*.yml      text eol=lf
+*.yaml     text eol=lf
+*.md       text eol=lf
+*.pbxproj  text eol=lf
+Makefile   text eol=lf
+*.plist    text eol=lf
+*.tbd      text eol=lf
+*.entitlements text eol=lf
+
+# never touch compiled/archived inputs
+*.a        binary
+*.dylib    binary
+*.o        binary
+*.tar      binary
+*.tc       binary
+*.zst      binary
+*.deb      binary
+*.car      binary
+*.png      binary
+*.jpg      binary
+*.mp3      binary
+*.ipa      binary
+*.framework/** binary
