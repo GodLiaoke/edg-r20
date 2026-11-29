@@ -272,6 +272,11 @@ def load_mapping() -> dict[str, str]:
         mapping[f'@executable_path/{old}'] = f'@executable_path/{new}'
     for old, new in FRAMEWORK_RENAMES.items():
         mapping[f'@rpath/{old}.framework/{old}'] = f'@rpath/{new}.framework/{new}'
+    # palera1n.framework ships an *absolute* LC_ID_DYLIB (/usr/lib/palera1n.dylib).
+    # The linker copies it verbatim into EDGRuntime's LC_LOAD_DYLIB, so dyld on
+    # iOS aborts at launch with "Library not loaded: /usr/lib/palera1n.dylib".
+    # The generic @rpath mapping above never matches it - rewrite it explicitly.
+    mapping['/usr/lib/palera1n.dylib'] = '@rpath/Engine09.framework/Engine09'
     return mapping
 
 
