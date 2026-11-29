@@ -168,6 +168,9 @@ class Builder:
     # ---------------------------------------------------------------- stages
     def stage_deps(self):
         print('== stage deps: prepare_dependencies.py', flush=True)
+        # BaseBin/libjailbreak is compiled by this builder, so the macOS-only
+        # `make -C BaseBin/libjailbreak` (needs xcrun) must be skipped.
+        os.environ['R20_SKIP_MEMORY_RUNTIME'] = '1'
         result = self.run([sys.executable, 'Tools/prepare_dependencies.py'], capture=False)
         if result.returncode != 0:
             raise SystemExit('prepare_dependencies.py failed')
@@ -265,6 +268,77 @@ class Builder:
         shutil.copy2(output, REPO / 'BaseBin/.build/libroothider.dylib')
         self.linked.append(str(output))
         print(f'   libroothider.dylib: {output.stat().st_size} bytes', flush=True)
+        return True
+
+    def build_libjailbreak(self):
+        """Rebuild the *forked* libjailbreak (memory_hooks.h) on top of the prebuilt one.
+
+        The macOS flow does this via `make -C BaseBin/libjailbreak`, which needs
+        xcrun; here the same sources are compiled directly.  It must run after
+        libroothider, because the image re-exports it.
+        """
+        print('== stage libjailbreak: BaseBin/libjailbreak', flush=True)
+        src_dirs = [REPO / 'BaseBin/libjailbreak/src',
+                    REPO / 'BaseBin/_external/modules/litehook/src']
+        sources: list[Path] = []
+        for directory in src_dirs:
+            if directory.is_dir():
+                sources += sorted(p for p in directory.rglob('*')
+                                  if p.suffix in SOURCE_SUFFIXES and p.is_file())
+        if not sources:
+            self.failures.append(('libjailbreak', 'no sources found'))
+            return False
+        roothider = REPO / 'BaseBin/.build/libroothider.dylib'
+        if not roothider.is_file():
+            print('   libjailbreak needs libroothider.dylib first', flush=True)
+            return False
+
+        objects: list[Path] = []
+        failed = 0
+        for path in sources:
+            out = WORK / 'obj' / 'libjailbreak' / (path.relative_to(REPO).as_posix().replace('/', '_') + '.o')
+            out.parent.mkdir(parents=True, exist_ok=True)
+            objects.append(out)
+            language = SOURCE_SUFFIXES.get(path.suffix, 'c')
+            argv = [self.cc] + self.base_flags(language) + [
+                '-I', str(REPO / 'BaseBin/.include'),
+                '-I', str(REPO / 'BaseBin/.include/libarchive'),
+                '-I', str(REPO / 'BaseBin/_external/modules/litehook/src'),
+                '-D', 'BUILD_STANDALONE=0',
+                '-c', str(path), '-o', str(out)]
+            result = self.run(argv)
+            if result.returncode != 0:
+                failed += 1
+                self.failures.append((path.relative_to(REPO).as_posix(), result.stdout or ''))
+        if failed:
+            print(f'   libjailbreak compile failures: {failed}/{len(sources)}', flush=True)
+            return False
+        self.compiled += len(sources)
+
+        output = WORK / 'lib' / 'libjailbreak.dylib'
+        output.parent.mkdir(parents=True, exist_ok=True)
+        argv = [self.cc] + self.base_flags('objc') + self.link_flags() + [
+            '-dynamiclib',
+            '-Wl,-install_name,@loader_path/libjailbreak.dylib',
+            '-Wl,-headerpad,0x800',
+            '-o', str(output)] + [str(o) for o in objects] + [
+            '-framework', 'Foundation', '-framework', 'CoreServices',
+            '-framework', 'Security', '-framework', 'IOKit',
+            '-framework', 'IOSurface', '-framework', 'CoreGraphics',
+            '-framework', 'ImageIO',
+            '-F', str(REPO / 'BaseBin/_external/frameworks'),
+            '-framework', 'IOMobileFramebuffer',
+            '-L', str(REPO / 'BaseBin/.build'), '-lchoma',
+            '-Wl,-reexport_library,' + str(roothider),
+        ] + self.sdk_lib('archive') + self.sdk_lib('bsm') + ['-lMobileGestalt']
+        result = self.run(argv)
+        if result.returncode != 0:
+            self.failures.append(('libjailbreak link', result.stdout or ''))
+            return False
+        shutil.copy2(output, REPO / 'BaseBin/libjailbreak/libjailbreak.dylib')
+        shutil.copy2(output, REPO / 'BaseBin/.build/libjailbreak.dylib')
+        self.linked.append(str(output))
+        print(f'   libjailbreak.dylib: {output.stat().st_size} bytes', flush=True)
         return True
 
     def build_framework(self, name: str, plan: dict):
@@ -415,13 +489,13 @@ def main(argv: list[str]) -> int:
     parser.add_argument('--cc', default=os.environ.get('CC', 'clang'))
     parser.add_argument('--ld', default=os.environ.get('LD64', ''))
     parser.add_argument('--stage', default='all',
-                        choices=['deps', 'roothider', 'frameworks', 'app', 'all'])
+                        choices=['deps', 'roothider', 'libjailbreak', 'frameworks', 'app', 'all'])
     parser.add_argument('--target', action='append', default=[])
     parser.add_argument('--keep-going', action='store_true')
     parser.add_argument('--verbose', action='store_true')
     args = parser.parse_args(argv)
 
-    if args.stage in ('all', 'roothider', 'frameworks', 'app') and not args.sdk:
+    if args.stage in ('all', 'roothider', 'libjailbreak', 'frameworks', 'app') and not args.sdk:
         raise SystemExit('--sdk (or IOS_SDK) is required')
     sdk = Path(args.sdk) if args.sdk else Path('/nonexistent')
     if args.sdk and not sdk.is_dir():
@@ -442,6 +516,8 @@ def main(argv: list[str]) -> int:
     ok = True
     if args.stage in ('all', 'roothider'):
         ok &= builder.build_libroothider() or args.keep_going
+    if args.stage in ('all', 'libjailbreak'):
+        ok &= builder.build_libjailbreak() or args.keep_going
     if args.stage in ('all', 'frameworks'):
         for name in (args.target or FRAMEWORK_TARGETS):
             ok &= builder.build_framework(name, plan) or args.keep_going

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Stage the exact 3.0.12 runtime dependencies, never an upstream application executable."""
 from pathlib import Path
-import hashlib, shutil, subprocess, sys, urllib.request, zipfile
+import hashlib, os, shutil, subprocess, sys, urllib.request, zipfile
 ROOT=Path(__file__).resolve().parents[1]
 SHA='aa77b06a6b607c356cdf3416b3062480e21db8bedd2297d0c092aa66a1bc08bc'
 archive=Path(sys.argv[1]).resolve() if len(sys.argv)>1 else ROOT/'.cache/Dopamine-3.0.12.ipa'
@@ -33,4 +33,7 @@ with zipfile.ZipFile(archive) as z:
   for location in locations:
    p=ROOT/location; p.parent.mkdir(parents=True,exist_ok=True); p.write_bytes(data)
 print('DEPENDENCIES PASS: Dopamine 3.0.12 SHA256 '+SHA)
-subprocess.run([sys.executable, str(ROOT/'Tools/build_memory_runtime.py')], check=True)
+if os.environ.get('R20_SKIP_MEMORY_RUNTIME') == '1':
+ print('RUNTIME SKIP: R20_SKIP_MEMORY_RUNTIME=1 (the Linux cross build compiles BaseBin/libjailbreak itself)')
+else:
+ subprocess.run([sys.executable, str(ROOT/'Tools/build_memory_runtime.py')], check=True)

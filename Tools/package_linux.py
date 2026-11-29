@@ -127,8 +127,12 @@ FINAL_INFO = {
     'DTSDKName': 'iphoneos16.5',
     'DTPlatformVersion': '16.5',
     'DTCompiler': 'com.apple.compilers.llvm.clang.1_0',
-    'CFBundleIcons': {'CFBundlePrimaryIcon': {'CFBundleIconName': 'AppIcon'}},
-    'CFBundleIcons~ipad': {'CFBundlePrimaryIcon': {'CFBundleIconName': 'AppIcon'}},
+    # Linux runner has no actool, so Assets.car (prebuilt in Tools/linux_assets)
+    # cannot be regenerated from Assets.xcassets. Point the launcher icon at
+    # plain PNGs shipped at the bundle root via CFBundleIconFiles instead of the
+    # stale CFBundleIconName inside Assets.car.
+    'CFBundleIcons': {'CFBundlePrimaryIcon': {'CFBundleIconFiles': ['AppIcon60x60']}},
+    'CFBundleIcons~ipad': {'CFBundlePrimaryIcon': {'CFBundleIconFiles': ['AppIcon76x76']}},
 }
 
 
@@ -188,6 +192,24 @@ def assemble(source_app: Path | None, app: Path, plan: dict):
     copy(ASSETS / 'Assets.car', app / 'Assets.car')
     copy(ASSETS / 'Base.lproj/LaunchScreen.storyboardc',
          app / 'Base.lproj/LaunchScreen.storyboardc')
+
+    # Home-screen icon: Assets.car ships a *stale* AppIcon (actool cannot run on
+    # Linux), so the icon that was edited in Assets.xcassets never reaches the
+    # IPA. Ship the current PNGs at the bundle root and reference them through
+    # CFBundleIconFiles (set in FINAL_INFO).  Sizes: 60pt@2x=120, 60pt@3x=180,
+    # iPad 76pt@2x=152.
+    icon_set = APP / 'Dopamine/Assets.xcassets/AppIcon.appiconset'
+    icon_map = {
+        'AppIcon60x60@2x.png': 'Icon-Small-40@3x.png',
+        'AppIcon60x60@3x.png': 'Icon-60@3x.png',
+        'AppIcon76x76@2x.png': 'Icon-76@2x.png',
+    }
+    for dst_name, src_name in icon_map.items():
+        src_icon = icon_set / src_name
+        if src_icon.is_file():
+            copy(src_icon, app / dst_name, required=False)
+        else:
+            print(f'   warn: icon source missing {src_icon}', flush=True)
 
     # localisations (the storyboard compiles to .storyboardc, which we ship instead)
     for lproj in sorted(APP.glob('Dopamine/*.lproj')):
