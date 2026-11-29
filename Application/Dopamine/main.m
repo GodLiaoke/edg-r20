@@ -15,6 +15,45 @@ extern int ESPHUDMain(void);
 #import <libjailbreak/info.h>
 #import <libjailbreak/jbclient_xpc.h>
 
+// ---------------------------------------------------------------------------
+// Availability runtime shim (Linux cross-compile only).
+//
+// clang lowers every `@available(iOS X, *)` / `__builtin_available` check into a
+// call to __isPlatformVersionAtLeast().  On Apple targets the implementation is
+// supplied by libclang_rt / libSystem; when the Mach-O is produced by a Linux
+// clang + ld64.lld link it is left undefined, so dyld aborts the process during
+// prepare() with:
+//     symbol not found in flat namespace '___isPlatformVersionAtLeast'
+// The check is answered from kern.osproductversion instead.
+// ---------------------------------------------------------------------------
+#include <stdint.h>
+#include <stdio.h>
+#include <sys/sysctl.h>
+
+int __isPlatformVersionAtLeast(uint32_t platform, uint32_t major,
+                               uint32_t minor, uint32_t subminor) {
+    enum { kPlatformIOS = 2 };
+    if (platform != kPlatformIOS) return 0;
+
+    static int runningMajor = -1;
+    static int runningMinor = 0;
+    static int runningPatch = 0;
+    if (runningMajor < 0) {
+        char version[32] = {0};
+        size_t length = sizeof(version);
+        if (sysctlbyname("kern.osproductversion", version, &length, NULL, 0) != 0 ||
+            sscanf(version, "%d.%d.%d", &runningMajor, &runningMinor, &runningPatch) < 1) {
+            runningMajor = 0;
+            runningMinor = 0;
+            runningPatch = 0;
+        }
+    }
+    if ((int)major != runningMajor) return runningMajor > (int)major;
+    if ((int)minor != runningMinor) return runningMinor > (int)minor;
+    return runningPatch >= (int)subminor;
+}
+// ---------------------------------------------------------------------------
+
 int main(int argc, char * argv[]) {
     if (argc == 3 && !strcmp(argv[1], "--sakura-resume")) return DOSakuraResumeMain(argv[2]);
     if (argc > 1 && !strcmp(argv[1], "--esp-hud")) return ESPHUDMain();
