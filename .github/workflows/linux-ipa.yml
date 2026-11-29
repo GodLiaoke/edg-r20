@@ -1,0 +1,275 @@
+name: linux-ipa
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**.md'
+      - '.gitignore'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install ldid (ProcursusTeam Linux x86_64)
+        run: |
+          curl -sSL \
+            https://github.com/ProcursusTeam/ldid/releases/download/v2.1.5-procursus8/ldid_linux_x86_64 \
+            -o /usr/local/bin/ldid
+          chmod +x /usr/local/bin/ldid
+          ldid 2>&1 | head -3 || true
+
+      - name: Install clang-18 and llvm-18 (provides ld64.lld-18)
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends \
+            clang-18 llvm-18 lld-18 python3 python3-pip curl git
+
+      - name: Set up compiler and linker symlinks
+        run: |
+          sudo ln -sf /usr/bin/clang-18   /usr/local/bin/clang
+          sudo ln -sf /usr/bin/clang++-18 /usr/local/bin/clang++
+          LD64=$(find /usr/bin /usr/lib/llvm-18/bin -name 'ld64.lld*' 2>/dev/null | head -1)
+          if [ -z "$LD64" ]; then
+            echo "ERROR: ld64.lld-18 not found"; exit 1
+          fi
+          echo "Found: $LD64"
+          sudo ln -sf "$LD64" /usr/local/bin/ld64.lld
+          sudo ln -sf "$LD64" /usr/bin/ld64.lld
+          clang --version
+
+      - name: Install iPhoneOS16.5 SDK
+        run: |
+          mkdir -p /opt/theos/sdks
+          curl -sSL \
+            https://github.com/theos/sdks/releases/latest/download/iPhoneOS16.5.sdk.tar.xz \
+            | tar -xJf - -C /opt/theos/sdks
+
+      - name: Prepare dependencies (Dopamine 3.0.12)
+        env:
+          R20_SKIP_MEMORY_RUNTIME: "1"
+        run: |
+          python3 Tools/prepare_dependencies.py
+
+      - name: Patch SDK headers
+        run: |
+          SDK=/opt/theos/sdks/iPhoneOS16.5.sdk
+
+          # ptrauth.h stub
+          sudo tee "$SDK/usr/include/ptrauth.h" > /dev/null <<'PTRAUTH_EOF'
+          #pragma once
+          #define __ptrauth(key, addr_disc, disc)
+          #ifndef ptrauth_strip
+          #define ptrauth_strip(p, k) ((void*)(uintptr_t)(p))
+          #endif
+          #ifndef ptrauth_sign_unauthenticated
+          #define ptrauth_sign_unauthenticated(p, k, d) (p)
+          #endif
+          #ifndef ptrauth_auth_data
+          #define ptrauth_auth_data(p, k, d) (p)
+          #endif
+          #ifndef ptrauth_auth_function
+          #define ptrauth_auth_function(p, k, d) ((__typeof__(p))(uintptr_t)(p))
+          #endif
+          #ifndef ptrauth_auth_and_resign
+          #define ptrauth_auth_and_resign(p, ok, od, nk, nd) ((__typeof__(p))(uintptr_t)(p))
+          #endif
+          #ifndef ptrauth_sign_constant
+          #define ptrauth_sign_constant(p, k, d) (p)
+          #endif
+          #ifndef ptrauth_key_function_pointer
+          #define ptrauth_key_function_pointer 0
+          #endif
+          #ifndef ptrauth_key_process_independent_code
+          #define ptrauth_key_process_independent_code 1
+          #endif
+          #ifndef ptrauth_key_process_dependent_code
+          #define ptrauth_key_process_dependent_code 2
+          #endif
+          #ifndef ptrauth_key_process_independent_data
+          #define ptrauth_key_process_independent_data 3
+          #endif
+          #ifndef __ptrauth_function_pointer
+          #define __ptrauth_function_pointer
+          #endif
+          PTRAUTH_EOF
+
+          # sys/fileport.h stub
+          sudo mkdir -p "$SDK/usr/include/sys"
+          if [ ! -f "$SDK/usr/include/sys/fileport.h" ]; then
+            sudo tee "$SDK/usr/include/sys/fileport.h" > /dev/null <<'FILEPORT_EOF'
+          #pragma once
+          #include <mach/mach.h>
+          typedef mach_port_t fileport_t;
+          FILEPORT_EOF
+          fi
+
+          echo "SDK patches done."
+
+      - name: Patch include paths (symlinks)
+        run: |
+          REPO=$(pwd)
+
+          # libroothider/libroothider.h: BaseBin/.include/libjailbreak/util.h uses it
+          mkdir -p BaseBin/.include
+          [ ! -e BaseBin/.include/libroothider ] && \
+            ln -sf "$REPO/BaseBin/libroothider/src" BaseBin/.include/libroothider || true
+
+          # Preferences/PSTableCell.h: code uses #import <Preferences/PSTableCell.h>
+          [ ! -e Application/Frameworks/Preferences ] && \
+            ln -sf "$REPO/Application/Frameworks/Preferences.framework/Headers" \
+                   Application/Frameworks/Preferences || true
+
+          echo "Include symlinks done."
+
+      - name: Patch build_linux.py
+        run: |
+          python3 <<'PYEOF'
+          from pathlib import Path
+
+          blf = Path('Tools/build_linux.py')
+          src = blf.read_text()
+
+          # ----- 1. Add extra include paths -----
+          old = "            'Application/ESPOverlay/External/include',\n        ]"
+          new = ("            'Application/ESPOverlay/External/include',\n"
+                 "            'Application/Dopamine/App Delegates',\n"
+                 "            'Application/Dopamine/Extensions',\n"
+                 "            'Application/Dopamine/Jailbreak',\n"
+                 "            'Application/Dopamine/UI/ActionMenu',\n"
+                 "            'Application/Dopamine/UI/Log',\n"
+                 "            'Application/Dopamine/UI/Log/Indicator',\n"
+                 "            'Application/Dopamine/UI/PkgManagers',\n"
+                 "            'Application/Dopamine/UI/Settings',\n"
+                 "            'Application/Dopamine/UI/Settings/PSLists',\n"
+                 "            'Application/Dopamine/UI/Settings/Specifiers',\n"
+                 "            'Application/Dopamine/UI/Themes',\n"
+                 "            'Application/Dopamine/UI/Transition',\n"
+                 "            'Application/Dopamine/UI/Update',\n"
+                 "            'Application/Frameworks',\n"
+                 "        ]")
+          if old in src:
+              src = src.replace(old, new, 1)
+              print("+ include_flags patched")
+          else:
+              print("WARNING: include_flags patch target not found")
+
+          # ----- 2. Patch link_flags() to add -Wl,-undefined,dynamic_lookup -----
+          # Needed for __isPlatformVersionAtLeast, ptrauth_* etc on Linux cross-builds
+          lines = src.splitlines()
+          found = -1
+          for i, line in enumerate(lines):
+              if 'def link_flags(self)' in line:
+                  found = i
+                  break
+          if found >= 0:
+              # Replace the 5-line method body
+              end = found + 1
+              while end < len(lines) and (lines[end].startswith('        ') or not lines[end].strip()):
+                  end += 1
+              new_method = [
+                  "    def link_flags(self) -> list[str]:",
+                  "        flags = ['-Wl,-undefined,dynamic_lookup']",
+                  "        if not self.ld:",
+                  "            return flags",
+                  "        if '/' in self.ld or chr(92) in self.ld:",
+                  "            return ['--ld-path=' + self.ld] + flags",
+                  "        return ['-fuse-ld=' + self.ld] + flags",
+              ]
+              src = '\n'.join(lines[:found] + new_method + lines[end:])
+              print(f"+ link_flags() patched at line {found}")
+          else:
+              print("WARNING: link_flags() not found")
+
+          # ----- 3. Add CPUFAMILY defines to base_flags() -----
+          base_start = src.find("    def base_flags(self")
+          base_end   = src.find("\n    def ", base_start + 1)
+          body = src[base_start:base_end]
+          if "        return flags" in body:
+              new_body = body.replace(
+                  "        return flags",
+                  "        # Linux cross: CPUFAMILY constants missing from older SDKs\n"
+                  "        flags += ['-DCPUFAMILY_ARM_COLL=0x2876f5b5',\n"
+                  "                  '-DCPUFAMILY_ARM_TAHITI=0x75d4acb9']\n"
+                  "        return flags",
+                  1)
+              src = src[:base_start] + new_body + src[base_end:]
+              print("+ base_flags() patched with CPUFAMILY defines")
+          else:
+              print("WARNING: base_flags() 'return flags' not found")
+
+          # ----- 4. Fix double-prefix source paths in compile_one() -----
+          old_co = "        source = REPO / 'Application' / rel_source\n"
+          new_co = ("        # Fix Xcode-16 synchronized-group double-prefix, e.g.\n"
+                    "        # 'Dopamine/UI/Dopamine/UI/Update/X.m' -> 'Dopamine/UI/Update/X.m'\n"
+                    "        import re as _re\n"
+                    "        rel_source = _re.sub(\n"
+                    "            r'((?:Dopamine|ESPOverlay)(?:/[^/]+)+?)/\\1/',\n"
+                    "            r'\\1/', rel_source)\n"
+                    "        source = REPO / 'Application' / rel_source\n")
+          if old_co in src:
+              src = src.replace(old_co, new_co, 1)
+              print("+ compile_one() double-prefix fix patched")
+          else:
+              print("WARNING: compile_one() source line not found")
+
+          blf.write_text(src)
+          print(f"build_linux.py saved ({len(src)} bytes)")
+          PYEOF
+
+      - name: Cross-compile (build_linux.py)
+        run: |
+          python3 Tools/build_linux.py \
+            --sdk /opt/theos/sdks/iPhoneOS16.5.sdk \
+            --cc  clang \
+            --ld  lld \
+            --jobs $(nproc) \
+            --keep-going \
+            --stage all || true
+
+          if [ -f Build/linux/app/EDGRuntime ]; then
+            echo "EDGRuntime: $(stat -c %s Build/linux/app/EDGRuntime) bytes"
+          else
+            echo "ERROR: EDGRuntime not produced"
+            find Build/linux/ -type f 2>/dev/null | head -20
+            exit 1
+          fi
+
+      - name: Package IPA (package_linux.py)
+        run: |
+          mkdir -p dist
+          python3 Tools/package_linux.py \
+            --ldid /usr/local/bin/ldid \
+            --out  dist/EDG-R20.ipa
+
+      - name: Verify IPA exists
+        run: |
+          ls -lh dist/EDG-R20.ipa
+          python3 - <<'PYEOF'
+          import zipfile, sys
+          with zipfile.ZipFile('dist/EDG-R20.ipa') as z:
+              names = z.namelist()
+              exe = [n for n in names if n.endswith('/EDGRuntime')]
+              if not exe:
+                  sys.exit('EDGRuntime not found in IPA')
+              print(f'IPA OK: {len(names)} entries, executable at {exe[0]}')
+          PYEOF
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: EDG-R20
+          path: dist/EDG-R20.ipa
+          retention-days: 7
+
+      - name: Print SHA256
+        run: |
+          sha256sum dist/EDG-R20.ipa
