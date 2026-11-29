@@ -679,12 +679,12 @@ STYLE = """
 """
 
 
-@app.get("/admin", response_class=HTMLResponse)
+@app.get("/edg-admin", response_class=HTMLResponse)
 async def admin_home(request: Request):
     session = session_for(request)
     if not session:
-        return HTMLResponse(STYLE + """<div class=\"login card\"><h1>ESP 授权控制台</h1>
-        <div class=muted>独立授权服务</div><form method=post action=/admin/login>
+        return HTMLResponse(STYLE + """<div class=\"login card\"><h1>EDG 授权控制台</h1>
+        <div class=muted>EDG 授权服务</div><form method=post action=/edg-admin/login>
         <input type=password name=password placeholder=\"管理密码\" autofocus required>
         <button>登录</button></form></div>""")
     with db.connection() as conn:
@@ -710,7 +710,7 @@ async def admin_home(request: Request):
         f"<td class={'ok' if row['status']=='active' and row['expires_at']>now_ts() else 'bad'}>{html.escape(row['status'])}</td>"
         f"<td>{time.strftime('%Y-%m-%d %H:%M', time.localtime(row['expires_at']))}</td>"
         f"<td>{row['device_count']}/{row['max_devices']}</td><td>{html.escape(row['note'])}</td>"
-        f"<td><form method=post action=/admin/license/action><input type=hidden name=csrf value='{csrf}'><input type=hidden name=id value='{row['id']}'>"
+        f"<td><form method=post action=/edg-admin/license/action><input type=hidden name=csrf value='{csrf}'><input type=hidden name=id value='{row['id']}'>"
         f"<button name=action value=reset>解绑设备</button> <button class=danger name=action value={'revoke' if row['status']=='active' else 'enable'}>{'停用' if row['status']=='active' else '启用'}</button></form></td></tr>"
         for row in licenses)
     build_rows = "".join(
@@ -719,21 +719,21 @@ async def admin_home(request: Request):
     log_rows = "".join(
         f"<tr><td>{time.strftime('%m-%d %H:%M:%S', time.localtime(row['created_at']))}</td><td>{html.escape(row['event'])}</td><td class={'ok' if row['ok'] else 'bad'}>{'成功' if row['ok'] else '失败'}</td><td>{html.escape(row['remote_ip'])}</td><td>{html.escape(row['detail'])}</td></tr>"
         for row in logs)
-    body = f"""{STYLE}<div class=wrap><h1>ESP 授权控制台</h1><div class=muted>卡密 · 设备 · 构建完整性 · HUD 会话</div>
+    body = f"""{STYLE}<div class=wrap><h1>EDG 授权控制台</h1><div class=muted>卡密 · 设备 · 构建完整性 · HUD 会话</div>
     <div class=grid>{cards}</div>
-    <div class='card section'><h2>生成卡密</h2><form class=row method=post action=/admin/license/create>
+    <div class='card section'><h2>生成卡密</h2><form class=row method=post action=/edg-admin/license/create>
     <input type=hidden name=csrf value='{csrf}'><input type=number name=count min=1 max=100 value=1 title=数量>
     <input type=number name=days min=1 max=3650 value=30 title=有效天数><input type=number name=max_devices min=1 max=20 value=1 title=设备数>
     <input name=note maxlength=80 placeholder=备注><button>生成</button></form></div>
     <div class='section'><h2>卡密库</h2><table><tr><th>ID</th><th>卡密</th><th>状态</th><th>到期</th><th>设备</th><th>备注</th><th>操作</th></tr>{license_rows}</table></div>
-    <div class='card section'><h2>登记客户端构建</h2><form class=row method=post action=/admin/build/create><input type=hidden name=csrf value='{csrf}'>
+    <div class='card section'><h2>登记客户端构建</h2><form class=row method=post action=/edg-admin/build/create><input type=hidden name=csrf value='{csrf}'>
     <input name=version placeholder=版本 required><input name=build placeholder=Build required><input name=binary_hash minlength=16 maxlength=128 placeholder='可执行文件完整性 SHA-256' required><button>登记</button></form></div>
     <div class=section><h2>允许的构建</h2><table><tr><th>版本</th><th>Build</th><th>摘要</th><th>状态</th></tr>{build_rows}</table></div>
     <div class=section><h2>最近事件</h2><table><tr><th>时间</th><th>事件</th><th>结果</th><th>IP</th><th>详情</th></tr>{log_rows}</table></div></div>"""
     return HTMLResponse(body, headers={"Cache-Control": "no-store"})
 
 
-@app.post("/admin/login")
+@app.post("/edg-admin/login")
 async def admin_login(request: Request):
     rate_limiter.check(f"admin-login:{remote_ip(request)}", 8, 300)
     form = parse_form(await request.body())
@@ -747,9 +747,9 @@ async def admin_login(request: Request):
         conn.execute("INSERT INTO admin_sessions VALUES(?,?,?,?)", (
             keyed_hash(settings.token_pepper, "admin-session", token),
             keyed_hash(settings.token_pepper, "csrf", csrf), now, now + 8 * 3600))
-    response = RedirectResponse("/admin", status_code=303)
+    response = RedirectResponse("/edg-admin", status_code=303)
     response.set_cookie("esp_admin", token, max_age=8 * 3600, httponly=True,
-                        secure=True, samesite="strict", path="/admin")
+                        secure=True, samesite="strict", path="/edg-admin")
     return response
 
 
@@ -759,7 +759,7 @@ def generated_code() -> str:
     return "DS-" + "-".join(groups)
 
 
-@app.post("/admin/license/create", response_class=HTMLResponse)
+@app.post("/edg-admin/license/create", response_class=HTMLResponse)
 async def admin_license_create(request: Request):
     session = require_admin(request)
     form = parse_form(await request.body())
@@ -786,7 +786,7 @@ async def admin_license_create(request: Request):
     return HTMLResponse(STYLE + f"<div class='login card'><h1>卡密已生成</h1><p class=muted>完整卡密仅在这里显示一次</p><div class=code>{shown}</div><p><a href=/admin>返回控制台</a></p></div>", headers={"Cache-Control":"no-store"})
 
 
-@app.post("/admin/license/action")
+@app.post("/edg-admin/license/action")
 async def admin_license_action(request: Request):
     session = require_admin(request)
     form = parse_form(await request.body())
@@ -805,10 +805,10 @@ async def admin_license_action(request: Request):
                 conn.execute("UPDATE tickets SET revoked_at=? WHERE license_id=? AND revoked_at IS NULL", (now, license_id))
         else:
             raise APIError(400, "INVALID_ACTION", "操作无效")
-    return RedirectResponse("/admin", status_code=303)
+    return RedirectResponse("/edg-admin", status_code=303)
 
 
-@app.post("/admin/build/create")
+@app.post("/edg-admin/build/create")
 async def admin_build_create(request: Request):
     session = require_admin(request)
     form = parse_form(await request.body())
@@ -822,4 +822,4 @@ async def admin_build_create(request: Request):
         register_active_build(conn, app_id=settings.app_id, version=version,
                               build=build, binary_hash=binary_hash,
                               created_at=now_ts())
-    return RedirectResponse("/admin", status_code=303)
+    return RedirectResponse("/edg-admin", status_code=303)
