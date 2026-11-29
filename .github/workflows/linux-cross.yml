@@ -1,0 +1,170 @@
+name: linux-cross
+
+# Cross-builds EDG-R20.ipa on a GitHub-hosted *ubuntu* runner.
+#
+# The macOS runners for this account are not schedulable (jobs finish in ~3s
+# with zero steps), so this workflow avoids Xcode entirely: clang from apt,
+# an iPhoneOS SDK from theos/sdks, ld64.lld as the Mach-O linker, and ldid for
+# ad-hoc signing.  The macOS workflow (.github/workflows/sakura-ipa.yml) is
+# left untouched.
+#
+#   workflow_dispatch -> build everything
+#   push              -> build everything
+#
+# Stages: deps -> roothider -> frameworks -> app -> package
+
+on:
+  workflow_dispatch:
+    inputs:
+      stage:
+        description: 'build stage to run'
+        type: choice
+        options: [all, deps, roothider, frameworks, app]
+        default: all
+      jobs:
+        description: 'parallel compile jobs'
+        default: '4'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/linux-cross.yml'
+      - 'Tools/build_linux.py'
+      - 'Tools/package_linux.py'
+      - 'Tools/macho_edit.py'
+      - 'Tools/xcodeproj_sources.py'
+      - 'Tools/prepare_dependencies.py'
+      - 'Tools/linux_assets/**'
+      - 'LINUX-CROSS.md'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: linux-cross-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  SDK_VERSION: '16.5'
+  SDK_URL: 'https://github.com/theos/sdks/releases/download/master-146e41f/iPhoneOS16.5.sdk.tar.xz'
+  LDID_URL: 'https://github.com/ProcursusTeam/ldid/releases/download/v2.1.5-procursus8/ldid_linux_x86_64'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: false
+          fetch-depth: 1
+
+      - name: Confirm we are *not* on a macOS runner
+        run: |
+          set -eux
+          uname -a
+          python3 --version
+          echo "runner.os=${{ runner.os }}"
+
+      - name: Toolchain (clang + ld64.lld + ldid)
+        run: |
+          set -eux
+          sudo apt-get update -q
+          sudo apt-get install -y -q clang lld llvm make file unzip zip xz-utils libssl3
+          clang --version | head -2
+          LLD="$(command -v ld64.lld || true)"
+          if [ -z "$LLD" ]; then
+            LLD="$(ls /usr/lib/llvm-*/bin/ld64.lld 2>/dev/null | head -1 || true)"
+          fi
+          if [ -z "$LLD" ]; then
+            echo "ld64.lld missing, installing the versioned lld package" >&2
+            sudo apt-get install -y -q lld-18 || sudo apt-get install -y -q lld-19 || true
+            LLD="$(ls /usr/lib/llvm-*/bin/ld64.lld 2>/dev/null | head -1 || true)"
+          fi
+          test -n "$LLD" || { echo "no ld64.lld available" >&2; exit 1; }
+          echo "LD64=$LLD" >> "$GITHUB_ENV"
+          "$LLD" --version || true
+
+          curl -fsSL -o "$RUNNER_TEMP/ldid" "$LDID_URL"
+          chmod +x "$RUNNER_TEMP/ldid"
+          echo "LDID=$RUNNER_TEMP/ldid" >> "$GITHUB_ENV"
+          "$RUNNER_TEMP/ldid" -h 2>&1 | head -2 || true
+
+      - name: Fetch iPhoneOS SDK
+        run: |
+          set -eux
+          mkdir -p "$RUNNER_TEMP/sdk"
+          curl -fsSL -o "$RUNNER_TEMP/sdk.tar.xz" "$SDK_URL"
+          tar -xJf "$RUNNER_TEMP/sdk.tar.xz" -C "$RUNNER_TEMP/sdk"
+          SDK="$(find "$RUNNER_TEMP/sdk" -maxdepth 2 -name '*.sdk' -type d | head -1)"
+          test -n "$SDK"
+          echo "IOS_SDK=$SDK" >> "$GITHUB_ENV"
+          echo "SDK=$SDK"
+          ls "$SDK" | head -20
+          ls "$SDK/usr/lib/libSystem.tbd" "$SDK/System/Library/Frameworks/UIKit.framework" >/dev/null
+
+      - name: Stage upstream runtime dependencies
+        run: |
+          set -eux
+          python3 Tools/prepare_dependencies.py
+          python3 Tools/ci_preflight.py --after-deps || true
+          ls BaseBin/.build
+          ls BaseBin/.include | head
+
+      - name: Parse the Xcode project (no Xcode involved)
+        run: |
+          set -eux
+          python3 Tools/xcodeproj_sources.py --list-targets
+          python3 Tools/xcodeproj_sources.py --json "$RUNNER_TEMP/targets.json" >/dev/null
+          python3 - "$RUNNER_TEMP/targets.json" <<'PY'
+          import json, sys
+          data = json.load(open(sys.argv[1]))
+          for target in data['targets']:
+              n = sum(len(p.get('sources', [])) for p in target['phases'] if p['isa'] == 'PBXSourcesBuildPhase')
+              print(f"{target['name']:20s} sources={n}")
+          PY
+
+      - name: Compile
+        run: |
+          set -eux
+          python3 Tools/build_linux.py \
+            --sdk "$IOS_SDK" --ld "$LD64" \
+            --jobs "${{ github.event.inputs.jobs || '4' }}" \
+            --stage "${{ github.event.inputs.stage || 'all' }}"
+
+      - name: Package transport IPA
+        if: ${{ (github.event.inputs.stage || 'all') == 'all' || (github.event.inputs.stage || 'all') == 'app' }}
+        run: |
+          set -eux
+          python3 Tools/package_linux.py --ldid "$LDID" --out dist/EDG-R20.ipa | tee dist/package.log
+          unzip -tq dist/EDG-R20.ipa | tee -a dist/package.log
+          python3 Tools/macho_auth_hash.py --app Build/linux/EDGRuntime.app | tee dist/auth_hash.txt
+          sha256sum dist/EDG-R20.ipa | tee dist/SHA256SUMS.txt
+          ls -l dist
+
+      - name: Summarise
+        if: always()
+        run: |
+          {
+            echo "### linux-cross"
+            echo ""
+            echo "* runner: \`${{ runner.os }}\` / SDK \`$SDK_VERSION\`"
+            echo "* ld64: \`$LD64\`"
+            [ -f dist/auth_hash.txt ] && echo "* macho_auth_hash: \`$(cat dist/auth_hash.txt)\`"
+            [ -f dist/SHA256SUMS.txt ] && echo "* ipa sha256: \`$(cat dist/SHA256SUMS.txt)\`"
+            [ -f dist/EDG-R20.ipa ] && echo "* ipa size: $(stat -c%s dist/EDG-R20.ipa) bytes"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload IPA
+        if: ${{ success() && hashFiles('dist/EDG-R20.ipa') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: edg-r20-ipa
+          path: |
+            dist/EDG-R20.ipa
+            dist/SHA256SUMS.txt
+            dist/auth_hash.txt
+            dist/package.log
+          if-no-files-found: error
+          retention-days: 30

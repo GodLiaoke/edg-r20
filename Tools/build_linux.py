@@ -219,20 +219,12 @@ class Builder:
         print('== stage roothider: BaseBin/libroothider', flush=True)
         src_dir = REPO / 'BaseBin/libroothider/src'
         sources = sorted(p for p in src_dir.rglob('*') if p.suffix in SOURCE_SUFFIXES)
-        objects = []
-        jobs_list = []
-        for path in sources:
-            rel = path.relative_to(REPO).as_posix()
-            out = WORK / 'obj' / 'roothider' / (rel.replace('/', '_') + '.o')
-            language = SOURCE_SUFFIXES.get(path.suffix, 'c')
-            extra = ['-I', 'BaseBin/.include', '-I', 'BaseBin/_external/include']
-            objects.append(out)
-            jobs_list.append(('/../' + rel, out, extra))  # relative marker, handled below
-        # compile with a direct loop (sources live outside Application/)
+        objects: list[Path] = []
         failed = 0
         for path in sources:
             out = WORK / 'obj' / 'roothider' / (path.relative_to(REPO).as_posix().replace('/', '_') + '.o')
             out.parent.mkdir(parents=True, exist_ok=True)
+            objects.append(out)
             language = SOURCE_SUFFIXES.get(path.suffix, 'c')
             argv = [self.cc] + self.base_flags(language) + [
                 '-I', str(REPO / 'BaseBin/.include'),
@@ -244,24 +236,27 @@ class Builder:
                 failed += 1
                 self.failures.append((path.relative_to(REPO).as_posix(), result.stdout or ''))
         if failed:
-            print(f'   roothider compile failures: {failed}', flush=True)
+            print(f'   roothider compile failures: {failed}/{len(sources)}', flush=True)
             return False
+        self.compiled += len(sources)
 
         output = WORK / 'lib' / 'libroothider.dylib'
         output.parent.mkdir(parents=True, exist_ok=True)
         argv = [self.cc] + self.base_flags('objc') + self.link_flags() + [
             '-dynamiclib',
-            '-install_name', '@loader_path/libroothider.dylib',
+            '-Wl,-install_name,@loader_path/libroothider.dylib',
             '-Wl,-headerpad,0x800',
             '-Wl,-rpath,@loader_path/present', '-Wl,-rpath,@loader_path/fallback',
             '-o', str(output)] + [str(o) for o in objects] + [
             '-L', str(REPO / 'BaseBin/.build'),
             '-ljailbreak', '-lchoma', '-lxpf',
-            '-L', str(REPO / 'BaseBin/_external/lib'),
-            '-Wl,-weak_library,' + str(REPO / 'BaseBin/_external/lib/libellekit.tbd'),
-            '-lc++', '-lbsm',
-            '-framework', 'IOKit', '-framework', 'IOSurface',
+            '-lc++',
         ]
+        ellekit = REPO / 'BaseBin/_external/lib/libellekit.tbd'
+        if ellekit.is_file():
+            argv += ['-Wl,-weak_library,' + str(ellekit)]
+        argv += self.sdk_lib('bsm')
+        argv += ['-framework', 'IOKit', '-framework', 'IOSurface']
         result = self.run(argv)
         if result.returncode != 0:
             self.failures.append(('libroothider link', result.stdout or ''))
@@ -269,6 +264,7 @@ class Builder:
         shutil.copy2(output, REPO / 'BaseBin/libroothider/libroothider.dylib')
         shutil.copy2(output, REPO / 'BaseBin/.build/libroothider.dylib')
         self.linked.append(str(output))
+        print(f'   libroothider.dylib: {output.stat().st_size} bytes', flush=True)
         return True
 
     def build_framework(self, name: str, plan: dict):
@@ -303,7 +299,7 @@ class Builder:
         binary = wrapper / name
         argv = [self.cc] + self.base_flags('objc') + self.link_flags() + [
             '-dynamiclib',
-            '-install_name', f'@rpath/{name}.framework/{name}',
+            '-Wl,-install_name,@rpath/%s.framework/%s' % (name, name),
             '-Wl,-headerpad,0x800',
             '-Wl,-rpath,@executable_path/Frameworks',
             '-Wl,-rpath,@loader_path/Frameworks',
@@ -345,11 +341,13 @@ class Builder:
         output.parent.mkdir(parents=True, exist_ok=True)
         argv = [self.cc] + self.base_flags('objc') + self.link_flags() + [
             '-o', str(output),
-            '-Wl,-headerpad,0x800',
+            '-Wl,-pie',
+            '-Wl,-headerpad,0x1000',
             '-Wl,-dead_strip',
             '-Wl,-rpath,@executable_path/Frameworks',
         ] + [str(o) for o in objects] + [
-            '-L', str(WORK / 'frameworks'),
+            '-F', str(WORK / 'frameworks'),
+            '-F', str(REPO / 'Application/RuntimeDependencies/Frameworks'),
             '-L', str(REPO / 'BaseBin/.build'),
             '-L', str(REPO / 'BaseBin/dopamine/external/lib'),
         ]
@@ -370,7 +368,6 @@ class Builder:
             candidate = REPO / rel
             if candidate.is_file():
                 argv.append(str(candidate))
-        argv.append(str(REPO / 'Application/RuntimeDependencies/Frameworks/palera1n.framework/palera1n'))
 
         result = self.run(argv)
         if result.returncode != 0:
