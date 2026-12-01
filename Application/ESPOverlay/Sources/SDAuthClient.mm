@@ -24,6 +24,10 @@ using std::memory_order_release;
 #import <unistd.h>
 #import "SDAuthProtectedCore.h"
 #import "Protection/ProtectedStrings.h"
+#import "SDAuthOffsetsKey.h"
+#import "../ESP/DeltaForceOffsets.h"
+#import <CommonCrypto/CommonCryptor.h>
+#import <CommonCrypto/CommonHMAC.h>
 
 NSString *SDAuthHUDGrantEnvironmentKey = nil;
 NSString *SDAuthHUDDeviceEnvironmentKey = nil;
@@ -594,6 +598,107 @@ static NSString *SignedServerDiagnostic(NSDictionary *claims,
 
 } // namespace
 
+// ---------------------------------------------------------------------------
+// Server-issued runtime offset table.
+//
+// The table never ships inside the app: it arrives AES-256-CBC encrypted under
+// a one-shot key wrapped with RSA-OAEP, is applied to the runtime DFMOffsets
+// variables in memory only, and is wiped on teardown.  Nothing touches disk.
+// ---------------------------------------------------------------------------
+static _Atomic(bool) gOffsetsApplied = false;
+// Plaintext table of the current process; forwarded to the HUD child via its
+// spawn environment so the child never has to hold a launcher ticket.
+static NSString *gOffsetTableJSON = nil;
+
+static SecKeyRef CopyOffsetsPrivateKey(void) {
+    NSData *der = [NSData dataWithBytes:kSDAuthOffsetsKeyDER
+                                 length:kSDAuthOffsetsKeyDERLen];
+    NSDictionary *attributes = @{
+        (__bridge id)kSecAttrKeyType: (__bridge id)kSecAttrKeyTypeRSA,
+        (__bridge id)kSecAttrKeyClass: (__bridge id)kSecAttrKeyClassPrivate,
+    };
+    CFErrorRef error = NULL;
+    SecKeyRef key = SecKeyCreateWithData((__bridge CFDataRef)der,
+                                         (__bridge CFDictionaryRef)attributes,
+                                         &error);
+    if (error) CFRelease(error);
+    return key;
+}
+
+static NSData *OffsetsBase64(id value) {
+    if (![value isKindOfClass:NSString.class]) return nil;
+    return [[NSData alloc] initWithBase64EncodedString:(NSString *)value options:0];
+}
+
+static BOOL OffsetsConstantTimeEqual(NSData *lhs, NSData *rhs) {
+    if (lhs.length != rhs.length) return NO;
+    const uint8_t *x = (const uint8_t *)lhs.bytes;
+    const uint8_t *y = (const uint8_t *)rhs.bytes;
+    uint8_t diff = 0;
+    for (NSUInteger i = 0; i < lhs.length; ++i) diff |= (uint8_t)(x[i] ^ y[i]);
+    return diff == 0;
+}
+
+static NSData *DecryptOffsetsEnvelope(NSDictionary *data) {
+    NSData *ek = OffsetsBase64(data[@"ek"]);
+    NSData *iv = OffsetsBase64(data[@"iv"]);
+    NSData *ct = OffsetsBase64(data[@"ct"]);
+    NSData *mac = OffsetsBase64(data[@"mac"]);
+    if (ek.length == 0 || iv.length != kCCBlockSizeAES128 ||
+        ct.length == 0 || mac.length != CC_SHA256_DIGEST_LENGTH) {
+        return nil;
+    }
+    SecKeyRef key = CopyOffsetsPrivateKey();
+    if (!key) return nil;
+    CFErrorRef error = NULL;
+    NSData *aesKey = CFBridgingRelease(SecKeyCreateDecryptedData(
+        key, kSecKeyAlgorithmRSAEncryptionOAEPSHA256,
+        (__bridge CFDataRef)ek, &error));
+    CFRelease(key);
+    if (error) { CFRelease(error); return nil; }
+    if (aesKey.length != kCCKeySizeAES256) return nil;
+
+    NSMutableData *macInput = [NSMutableData dataWithData:iv];
+    [macInput appendData:ct];
+    uint8_t computed[CC_SHA256_DIGEST_LENGTH] = {0};
+    CCHmac(kCCHmacAlgSHA256, aesKey.bytes, aesKey.length,
+           macInput.bytes, macInput.length, computed);
+    NSData *expected = [NSData dataWithBytes:computed length:sizeof(computed)];
+    if (!OffsetsConstantTimeEqual(mac, expected)) return nil;
+
+    size_t moved = 0;
+    NSMutableData *out = [NSMutableData dataWithLength:ct.length + kCCBlockSizeAES128];
+    CCCryptorStatus status = CCCrypt(kCCDecrypt, kCCAlgorithmAES,
+                                     kCCOptionPKCS7Padding,
+                                     aesKey.bytes, aesKey.length, iv.bytes,
+                                     ct.bytes, ct.length,
+                                     out.mutableBytes, out.length, &moved);
+    if (status != kCCSuccess) return nil;
+    out.length = moved;
+    return out;
+}
+
+static void ApplyOffsetsTable(NSDictionary *table) {
+#define DFM_APPLY_NS(name) { NSDictionary *ns_ = table[name]; if ([ns_ isKindOfClass:NSDictionary.class]) {
+#define DFM_APPLY_FIELD(key, target) do { \
+        NSNumber *value_ = ns_[key]; \
+        if ([value_ isKindOfClass:NSNumber.class]) { \
+            (target) = (uint64_t)value_.unsignedLongLongValue; \
+        } \
+    } while (0)
+#define DFM_APPLY_NS_END() } }
+#include "SDAuthOffsetsApply.inc"
+#undef DFM_APPLY_NS
+#undef DFM_APPLY_FIELD
+#undef DFM_APPLY_NS_END
+}
+
+static void ResetOffsetsTable(void) {
+#define DFM_RESET(ns, field, value) do { DFMOffsets::ns::field = (uint64_t)(value); } while (0)
+#include "SDAuthOffsetsReset.inc"
+#undef DFM_RESET
+}
+
 @interface SDAuthClient ()
 @property(nonatomic, readwrite, getter=isLauncherAuthorized) BOOL launcherAuthorized;
 @property(nonatomic, copy) NSDictionary *launcherEnvelope;
@@ -1123,6 +1228,82 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
     SDAuthTerminateForIntegrityFailure();
 }
 
+// ---------------------------------------------------------------------------
+// Runtime offsets
+// ---------------------------------------------------------------------------
+- (void)fetchOffsetsWithVariant:(NSString *)variant
+                     completion:(SDAuthOffsetsCompletion)completion {
+    NSString *name = variant.length ? variant : @"default";
+    if (!self.launcherAuthorized || self.launcherClaims.count == 0) {
+        if (completion) completion(NO, 0, @"请先完成激活验证");
+        return;
+    }
+    NSString *ticket = self.launcherClaims[kAuthLauncherTicketKey];
+    if (![ticket isKindOfClass:NSString.class] || ticket.length < 32) {
+        if (completion) completion(NO, 0, @"启动授权缺失，请重新激活");
+        return;
+    }
+    NSString *nonce = RandomNonce();
+    NSString *deviceID = CurrentDeviceIdentifier();
+    NSMutableDictionary *body = [CommonRequestFields(nonce, deviceID) mutableCopy];
+    body[kAuthLauncherTicketKey] = ticket;
+    body[@"variant"] = name;
+
+    [self postPath:@"/v1/offsets" body:body completion:
+     ^(NSDictionary *response, NSString *transportMessage, BOOL fatal) {
+        if (fatal) {
+            if (completion) completion(NO, 0, @"授权端点不可信，已拒绝");
+            return;
+        }
+        NSDictionary *claims = [response isKindOfClass:NSDictionary.class]
+            ? response[@"payload"] : nil;
+        if (![claims isKindOfClass:NSDictionary.class]) {
+            if (completion) completion(NO, 0, transportMessage ?: @"偏移表响应无效");
+            return;
+        }
+        if (![claims[kAuthOKKey] boolValue]) {
+            if (completion) {
+                completion(NO, 0, SignedServerDiagnostic(claims, @"偏移表未签发"));
+            }
+            return;
+        }
+        NSDictionary *data = [claims[@"data"] isKindOfClass:NSDictionary.class]
+            ? claims[@"data"] : nil;
+        NSData *plain = DecryptOffsetsEnvelope(data);
+        if (!plain) {
+            if (completion) completion(NO, 0, @"偏移表解密或校验失败");
+            return;
+        }
+        NSError *jsonError = nil;
+        id parsed = [NSJSONSerialization JSONObjectWithData:plain
+                                                    options:0
+                                                      error:&jsonError];
+        if (![parsed isKindOfClass:NSDictionary.class]) {
+            if (completion) completion(NO, 0, @"偏移表格式错误");
+            return;
+        }
+        ApplyOffsetsTable(parsed);
+        atomic_store_explicit(&gOffsetsApplied, true, memory_order_release);
+        gOffsetTableJSON = [[NSString alloc] initWithData:plain
+                                                 encoding:NSUTF8StringEncoding];
+        const NSUInteger bytes = plain.length;
+        if (plain.mutableBytes) {
+            memset((void *)plain.mutableBytes, 0, plain.length);
+        }
+        if (completion) completion(YES, bytes, @"偏移表已应用");
+    }];
+}
+
+- (void)clearOffsets {
+    ResetOffsetsTable();
+    atomic_store_explicit(&gOffsetsApplied, false, memory_order_release);
+    gOffsetTableJSON = nil;
+}
+
++ (BOOL)offsetsApplied {
+    return atomic_load_explicit(&gOffsetsApplied, memory_order_acquire);
+}
+
 @end
 
 BOOL SDAuthAuthorizeHUDFromEnvironmentBlocking(void) {
@@ -1209,4 +1390,26 @@ void SDAuthTerminateForIntegrityFailure(void) {
     SDAuthCloseHUDGate();
     kill(getpid(), SIGKILL);
     _exit(173);
+}
+
+NSString *SDAuthOffsetsEnvironmentKey = @"EDG_OFFSETS";
+
+NSString *SDAuthCurrentOffsetTableJSON(void) {
+    return gOffsetTableJSON;
+}
+
+BOOL SDAuthApplyOffsetsFromEnvironment(void) {
+    const char *raw = getenv(SDAuthOffsetsEnvironmentKey.UTF8String);
+    if (!raw || !*raw) return NO;
+    const size_t length = strlen(raw);
+    NSData *data = [NSData dataWithBytes:raw length:length];
+    NSError *error = nil;
+    id parsed = [NSJSONSerialization JSONObjectWithData:data options:0 error:&error];
+    if (![parsed isKindOfClass:NSDictionary.class]) return NO;
+    ApplyOffsetsTable(parsed);
+    atomic_store_explicit(&gOffsetsApplied, true, memory_order_release);
+    gOffsetTableJSON = [[NSString alloc] initWithBytes:raw
+                                                length:length
+                                              encoding:NSUTF8StringEncoding];
+    return YES;
 }

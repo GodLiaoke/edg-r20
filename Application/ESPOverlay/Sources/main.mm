@@ -14,6 +14,7 @@
 #import "UIApplication+Private.h"
 #import "BackboardServices.h"
 #import "HUDTouchBridge.h"
+#import "SDAuthClient.h"
 #import "ESP/Kernel/DSMemory.h"
 #import "ESP/Kernel/DSSession.h"
 #include "ESP/ESPDiagnostics.h"
@@ -130,6 +131,17 @@ static int RunHUDPlugin(void) {
         return 70;
     }
     SetNotifyState(kRuntimeDSReadyState, 1);
+
+    // Offsets are server-issued and handed over by the launcher through the
+    // spawn environment.  Without them the HUD must not draw at all.
+    if (!SDAuthApplyOffsetsFromEnvironment()) {
+        DSDiagnosticsLog("error", "no server-issued offset table; refusing to draw");
+        SetNotifyState(kRuntimeBuildState, 0);
+        SetNotifyState(kRuntimePIDState, 0);
+        SetNotifyState(kRuntimeDSReadyState, 0);
+        [DSSession shutdown];
+        return 71;
+    }
 
     __block int stopToken = NOTIFY_TOKEN_INVALID;
     notify_register_dispatch(kRuntimeStop,

@@ -9,6 +9,9 @@ typedef void (^SDAuthActivationCompletion)(BOOL success,
 typedef void (^SDAuthGrantCompletion)(BOOL success,
                                       NSString *_Nullable grant,
                                       NSString *message);
+typedef void (^SDAuthOffsetsCompletion)(BOOL success,
+                                        NSUInteger bytes,
+                                        NSString *message);
 
 @interface SDAuthClient : NSObject <NSURLSessionDelegate>
 
@@ -24,6 +27,18 @@ typedef void (^SDAuthGrantCompletion)(BOOL success,
                  completion:(SDAuthActivationCompletion)completion;
 - (void)activateStoredLicenseWithCompletion:(SDAuthActivationCompletion)completion;
 - (void)requestHUDLaunchGrantWithCompletion:(SDAuthGrantCompletion)completion;
+
+/// Runtime offset table.  Released by the license service only to an activated
+/// client, decrypted in memory and applied to DFMOffsets; nothing is persisted.
+/// `variant` is @"default" or @"beta".
+- (void)fetchOffsetsWithVariant:(NSString *)variant
+                     completion:(SDAuthOffsetsCompletion)completion;
+
+/// Wipe the applied table and restore the compile-time defaults.
+- (void)clearOffsets;
+
+/// YES while a server-issued table is in effect.
++ (BOOL)offsetsApplied;
 
 @end
 
@@ -43,5 +58,16 @@ FOUNDATION_EXPORT void SDAuthStartHUDHeartbeat(void);
 /// integrity failures. Signed service rejections remain visible to the user as
 /// activation diagnostics and never call this function.
 FOUNDATION_EXPORT void SDAuthTerminateForIntegrityFailure(void);
+
+/// The table currently applied in this process, or nil.  Used by the launcher to
+/// hand the table to the HUD child through its spawn environment.
+FOUNDATION_EXPORT NSString *_Nullable SDAuthCurrentOffsetTableJSON(void);
+
+/// Environment key carrying the table to the HUD child.
+FOUNDATION_EXPORT NSString *SDAuthOffsetsEnvironmentKey;
+
+/// HUD child entry: apply the table received through the spawn environment.
+/// Returns NO when no table was handed over (the child then draws nothing).
+FOUNDATION_EXPORT BOOL SDAuthApplyOffsetsFromEnvironment(void);
 
 NS_ASSUME_NONNULL_END

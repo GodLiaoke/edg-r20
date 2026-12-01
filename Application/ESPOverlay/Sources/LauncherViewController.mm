@@ -216,6 +216,14 @@ static int SpawnHUD(pid_t *outPID) {
     }
     environmentStorage.emplace_back(
         parentPIDPrefix + std::to_string((int)getpid()));
+    // Hand the server-issued offset table to the HUD child in its environment:
+    // the child keeps it in memory only and never needs a launcher ticket.
+    NSString *offsetsJSON = SDAuthCurrentOffsetTableJSON();
+    if (offsetsJSON.length > 0) {
+        environmentStorage.emplace_back(
+            std::string(SDAuthOffsetsEnvironmentKey.UTF8String) + "=" +
+            std::string(offsetsJSON.UTF8String));
+    }
     std::vector<char *> childEnvironment;
     childEnvironment.reserve(environmentStorage.size() + 1);
     for (std::string &entry : environmentStorage) {
@@ -254,6 +262,7 @@ static int SpawnHUD(pid_t *outPID) {
 @property(nonatomic, copy) NSString *statusOverride;
 - (void)promptActivation;
 - (void)activateWithCode:(NSString *)code;
+- (void)fetchOffsetsThenStart;
 @end
 
 @implementation LauncherViewController
@@ -466,12 +475,38 @@ static int SpawnHUD(pid_t *outPID) {
     }];
 }
 
+// The offset table is server-issued: without it nothing may be drawn, so the
+// launcher fetches it right before the first spawn and keeps it in memory only.
+- (void)fetchOffsetsThenStart {
+    self.statusOverride = @"正在获取坐标表…";
+    [self refreshStatus];
+    __weak typeof(self) weakSelf = self;
+    [SDAuthClient.sharedClient fetchOffsetsWithVariant:@"default"
+                                            completion:^(BOOL success, NSUInteger bytes, NSString *message) {
+        dispatch_async(dispatch_get_main_queue(), ^{
+            LauncherViewController *self = weakSelf;
+            if (!self) return;
+            if (!success) {
+                self.statusOverride = message.length ? message : @"坐标表获取失败";
+                [self refreshStatus];
+                return;
+            }
+            self.statusOverride = nil;
+            [self startPressed];
+        });
+    }];
+}
+
 - (void)startPressed {
     if (self.launchPending) return;
     // License gate: nothing is spawned (no KFD, no overlay, no offsets) until a
     // card has been validated against the license service.
     if (!SDAuthClient.sharedClient.isLauncherAuthorized) {
         [self promptActivation];
+        return;
+    }
+    if (![SDAuthClient offsetsApplied]) {
+        [self fetchOffsetsThenStart];
         return;
     }
     if (![[DOEnvironmentManager sharedManager] refreshJailbreakState]) {
@@ -566,6 +601,8 @@ static int SpawnHUD(pid_t *outPID) {
     self.launchPending = NO;
     self.launchPID = persistentPID;
     self.statusOverride = nil;
+    // 关闭绘制立即卸载服务端下发的偏移表：只驻内存，关闭即清除。
+    [SDAuthClient.sharedClient clearOffsets];
     // DS-style normal stop: keep the established DS/KFD session and the HUD
     // process alive, then hide only the hosted drawing window.  This avoids a
     // fresh exploit/translation/physrw bootstrap on every Start press.
