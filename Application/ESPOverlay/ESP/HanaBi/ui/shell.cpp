@@ -40,17 +40,17 @@ void Shell::DrawChrome(){
     dl->AddRectFilledMultiColor(L(176,0,0,0).a,L(W,H,0,0).a,dark,clear,clear,dark);
     DrawYaeUi(CharacterUiPart::Chrome);
     paint::Stroke(dl,box.a,box.b,Px(18),cx.C(cx.sk.winStroke),Px(1));
-    Label(202,25,"樱",23);paint::TextTracked(dl,cx.fCaps,Fs(10),L(244,35,0,0).a,cx.C(cx.sk.text3),"YAE MIKO",Px(1.5f));
+    Label(202,25,"EDG",23);paint::TextTracked(dl,cx.fCaps,Fs(10),L(244,35,0,0).a,cx.C(cx.sk.text3),"EDWARD GAMING",Px(1.5f));
     Rc close=L(W-62,12,W-14,60);cx.Claim(1,close);DrawYaeUi(CharacterUiPart::WindowControl,{close,cx.Hover(close)?1.f:0.f,2});
     if(cx.released&&cx.IsActive(1)&&cx.Hover(close)&&!cx.scrolling)closed=true;
     dl->AddLine(L(200,H-38,0,0).a,L(W-24,H-38,0,0).a,cx.C(cx.sk.divider),Px(.7f));
     char rate[40];snprintf(rate,sizeof(rate),"%.0f FPS",ImGui::GetIO().Framerate);Label(W-106,H-28,rate,10,2);
-    Label(202,H-28,"HanaBi",10,2);
+    Label(202,H-28,"EDG",10,2);
 }
 void Shell::DrawSidebar(){
     auto* dl=cx.dl;Rc sidebar=L(0,0,176,H);paint::FillGrad(dl,sidebar.a,sidebar.b,Px(18),cx.C(cx.sk.sidebar0),cx.C(cx.sk.sidebar1));
-    ornament::Sakura(dl,L(88,72,0,0).a,Px(24),cx.C(cx.sk.accent),sinf(t*.25f)*.04f);
-    paint::TextC(dl,cx.fUi,Fs(18),L(88,116,0,0).a,cx.C(cx.sk.text),"樱");
+    {const ImVec2 o=L(88,72,0,0).a;const float r=Px(24),w=Px(17);dl->AddQuadFilled(ImVec2(o.x,o.y-r),ImVec2(o.x+w,o.y),ImVec2(o.x,o.y+r),ImVec2(o.x-w,o.y),cx.C(cx.sk.accent));}
+    paint::TextC(dl,cx.fUi,Fs(18),L(88,116,0,0).a,cx.C(cx.sk.text),"EDG");
     navPosition.Target(float(page));navPosition.Update(cx.dt);Rc mark=L(14,154+navPosition.V()*62,162,208+navPosition.V()*62);
     paint::Fill(dl,mark.a,mark.b,Px(12),cx.C(cx.sk.accentSoft));DrawYaeUi(CharacterUiPart::Nav,{mark});
     for(int i=0;i<6;++i){Rc r=L(14,154+i*62,162,208+i*62);cx.Claim(10+i,r);paint::DrawIcon(dl,icons[i],L(36,181+i*62,0,0).a,Px(18),cx.C(page==i?cx.sk.accent:cx.sk.text2),Px(1.4f));Label(60,170+i*62,pages[i],15,page==i?0:1);

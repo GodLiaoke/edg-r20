@@ -97,7 +97,7 @@ BOOL DOSakuraJailbreakInProgress(void) { return SKJailbreakInProgress; }
             self.completed = YES;
             self.page.headline.text = @"越狱完成";
             self.page.badge.text = @"●  越狱完成";
-            [self.page setStatus:resumePrepared ? @"正在刷新系统…" : @"刷新后请重新打开樱" error:NO];
+            [self.page setStatus:resumePrepared ? @"正在刷新系统…" : @"刷新后请重新打开 EDG" error:NO];
             if (resumeError) [self showLog:resumeError.localizedDescription];
             dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC), dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
                 // Preserve upstream finalization; the userspace reboot terminates this UI.

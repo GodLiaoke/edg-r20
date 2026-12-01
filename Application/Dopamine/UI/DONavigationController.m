@@ -572,8 +572,8 @@ static const SKSecurityCheck kSKSecurityChecks[] = {
 - (void)viewDidLoad {
     [super viewDidLoad];
     self.navigationBarHidden = YES;
-    self.overrideUserInterfaceStyle = UIUserInterfaceStyleLight;
-    self.view.backgroundColor = [UIColor colorWithRed:1 green:.97 blue:.98 alpha:1];
+    self.overrideUserInterfaceStyle = UIUserInterfaceStyleDark;
+    self.view.backgroundColor = [UIColor colorWithRed:8 / 255.0 green:9 / 255.0 blue:12 / 255.0 alpha:1];
     self.view.tintColor = DOSakuraView.accentColor;
     self.interactivePopGestureRecognizer.enabled = NO;
     DOSakuraAcknowledgeResume();

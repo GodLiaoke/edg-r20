@@ -1,101 +1,136 @@
 #import "DOSakuraView.h"
 #import <QuartzCore/QuartzCore.h>
+#include <math.h>
 
 static UIColor *SKColor(CGFloat r, CGFloat g, CGFloat b) {
     return [UIColor colorWithRed:r / 255.0 green:g / 255.0 blue:b / 255.0 alpha:1];
 }
 
-// Five notched petals, drawn as vectors at every device scale.
-static void SKFlower(CGContextRef ctx, CGPoint center, CGFloat radius, CGFloat angle, CGFloat alpha) {
+// EDG identity: black + silver, with EDG blue (#0053A0) as the only accent.
+// Reference: EDG Blue #0053A0 / Silver #C0C0C0 / White / Black.
+static UIColor *SKEDGSilver(void) { return SKColor(192, 192, 192); }
+static UIColor *SKEDGInk(void)    { return SKColor(236, 238, 242); }
+static UIColor *SKEDGMuted(void)  { return SKColor(138, 143, 152); }
+static UIColor *SKEDGDanger(void) { return SKColor(226, 68, 82); }
+
+// The EDG wordmark is angular: nested rotated squares carrying a silver chevron.
+static void SKEDGMark(CGContextRef ctx, CGPoint center, CGFloat radius, CGFloat angle, CGFloat alpha) {
     CGContextSaveGState(ctx);
     CGContextTranslateCTM(ctx, center.x, center.y);
     CGContextRotateCTM(ctx, angle);
     CGContextSetAlpha(ctx, alpha);
-    for (int i = 0; i < 5; i++) {
-        CGContextSaveGState(ctx);
-        CGContextRotateCTM(ctx, i * M_PI * 2 / 5);
-        UIBezierPath *petal = [UIBezierPath bezierPath];
-        [petal moveToPoint:CGPointZero];
-        [petal addCurveToPoint:CGPointMake(-radius * .15, -radius)
-                controlPoint1:CGPointMake(-radius * .72, -radius * .42)
-                controlPoint2:CGPointMake(-radius * .52, -radius * 1.12)];
-        [petal addLineToPoint:CGPointMake(0, -radius * .83)];
-        [petal addLineToPoint:CGPointMake(radius * .15, -radius)];
-        [petal addCurveToPoint:CGPointZero
-                controlPoint1:CGPointMake(radius * .52, -radius * 1.12)
-                controlPoint2:CGPointMake(radius * .72, -radius * .42)];
-        [SKColor(249, 177 + i * 4, 198 + i * 3) setFill];
-        [petal fill];
-        [SKColor(232, 140, 172) setStroke];
-        petal.lineWidth = .7;
-        [petal stroke];
-        CGContextRestoreGState(ctx);
-    }
-    [SKColor(255, 244, 225) setFill];
-    [[UIBezierPath bezierPathWithOvalInRect:CGRectMake(-radius * .14, -radius * .14, radius * .28, radius * .28)] fill];
-    [SKColor(194, 110, 142) setFill];
-    for (int i = 0; i < 5; i++) {
-        CGFloat a = i * M_PI * 2 / 5;
-        [[UIBezierPath bezierPathWithOvalInRect:CGRectMake(cos(a) * radius * .20 - 1.5, sin(a) * radius * .20 - 1.5, 3, 3)] fill];
-    }
+
+    UIBezierPath *outer = [UIBezierPath bezierPath];
+    [outer moveToPoint:CGPointMake(0, -radius)];
+    [outer addLineToPoint:CGPointMake(radius, 0)];
+    [outer addLineToPoint:CGPointMake(0, radius)];
+    [outer addLineToPoint:CGPointMake(-radius, 0)];
+    [outer closePath];
+    [SKColor(0, 83, 160) setFill];
+    [outer fill];
+    [SKEDGSilver() setStroke];
+    outer.lineWidth = MAX(1.0, radius * 0.035);
+    [outer stroke];
+
+    UIBezierPath *inner = [UIBezierPath bezierPath];
+    [inner moveToPoint:CGPointMake(0, -radius * 0.60)];
+    [inner addLineToPoint:CGPointMake(radius * 0.60, 0)];
+    [inner addLineToPoint:CGPointMake(0, radius * 0.60)];
+    [inner addLineToPoint:CGPointMake(-radius * 0.60, 0)];
+    [inner closePath];
+    [[SKEDGInk() colorWithAlphaComponent:0.14] setFill];
+    [inner fill];
+
+    UIBezierPath *chevron = [UIBezierPath bezierPath];
+    [chevron moveToPoint:CGPointMake(-radius * 0.38, radius * 0.17)];
+    [chevron addLineToPoint:CGPointMake(0, -radius * 0.28)];
+    [chevron addLineToPoint:CGPointMake(radius * 0.38, radius * 0.17)];
+    chevron.lineWidth = MAX(1.6, radius * 0.150);
+    chevron.lineJoinStyle = kCGLineJoinMiter;
+    [SKEDGInk() setStroke];
+    [chevron stroke];
+
     CGContextRestoreGState(ctx);
 }
 
 @interface SKBackdrop : UIView
 @end
+
 @implementation SKBackdrop
+
 - (void)drawRect:(CGRect)rect {
     CGContextRef ctx = UIGraphicsGetCurrentContext();
     CGColorSpaceRef space = CGColorSpaceCreateDeviceRGB();
-    NSArray *colors = @[(id)SKColor(255, 247, 250).CGColor, (id)SKColor(252, 230, 239).CGColor, (id)SKColor(255, 249, 246).CGColor];
+    NSArray *colors = @[(id)SKColor(10, 11, 14).CGColor,
+                        (id)SKColor(20, 22, 28).CGColor,
+                        (id)SKColor(6, 7, 10).CGColor];
     CGGradientRef gradient = CGGradientCreateWithColors(space, (__bridge CFArrayRef)colors, NULL);
-    CGContextDrawLinearGradient(ctx, gradient, CGPointZero, CGPointMake(rect.size.width, rect.size.height), 0);
+    CGContextDrawLinearGradient(ctx, gradient, CGPointZero,
+                                CGPointMake(rect.size.width, rect.size.height), 0);
     CGGradientRelease(gradient);
     CGColorSpaceRelease(space);
-    // A quiet branch in the upper corner; scattered petals leave text unobstructed.
-    UIBezierPath *branch = [UIBezierPath bezierPath];
-    [branch moveToPoint:CGPointMake(rect.size.width + 10, 145)];
-    [branch addCurveToPoint:CGPointMake(rect.size.width - 90, 215)
-             controlPoint1:CGPointMake(rect.size.width - 60, 150)
-             controlPoint2:CGPointMake(rect.size.width - 28, 200)];
-    [SKColor(222, 174, 190) setStroke];
-    branch.lineWidth = 1.5;
-    [branch stroke];
-    SKFlower(ctx, CGPointMake(rect.size.width - 28, 171), 19, .4, .65);
-    SKFlower(ctx, CGPointMake(rect.size.width - 69, 201), 14, -.2, .50);
-    SKFlower(ctx, CGPointMake(12, rect.size.height - 155), 40, .4, .24);
-    for (int i = 0; i < 12; i++) {
-        CGFloat x = ((i * 83 + 19) % 367) / 367.0 * rect.size.width;
-        CGFloat y = ((i * 151 + 51) % 827) / 827.0 * rect.size.height;
-        CGContextSaveGState(ctx);
-        CGContextTranslateCTM(ctx, x, y);
-        CGContextRotateCTM(ctx, i * .71);
-        [[SKColor(230, 160, 185) colorWithAlphaComponent:.22] setFill];
-        [[UIBezierPath bezierPathWithOvalInRect:CGRectMake(-2, -5, 4, 10)] fill];
-        CGContextRestoreGState(ctx);
+
+    // Silver hairlines: angular EDG grid, kept away from the text column.
+    [[SKEDGSilver() colorWithAlphaComponent:0.10] setStroke];
+    for (int i = 1; i <= 4; i++) {
+        CGFloat y = rect.size.height * 0.06 * i;
+        UIBezierPath *line = [UIBezierPath bezierPath];
+        [line moveToPoint:CGPointMake(rect.size.width * 0.55, y)];
+        [line addLineToPoint:CGPointMake(rect.size.width, y - rect.size.width * 0.16)];
+        line.lineWidth = 0.6;
+        [line stroke];
     }
+
+    // One EDG-blue wedge anchors the composition.
+    UIBezierPath *wedge = [UIBezierPath bezierPath];
+    [wedge moveToPoint:CGPointMake(rect.size.width, rect.size.height)];
+    [wedge addLineToPoint:CGPointMake(rect.size.width, rect.size.height - 190)];
+    [wedge addLineToPoint:CGPointMake(rect.size.width - 190, rect.size.height)];
+    [wedge closePath];
+    [[SKColor(0, 83, 160) colorWithAlphaComponent:0.16] setFill];
+    [wedge fill];
+
+    SKEDGMark(ctx, CGPointMake(rect.size.width - 54, 118), 26, 0.18, 0.75);
+    SKEDGMark(ctx, CGPointMake(rect.size.width - 108, 158), 13, -0.30, 0.42);
+    SKEDGMark(ctx, CGPointMake(24, rect.size.height - 176), 44, 0.22, 0.14);
 }
+
 @end
 
-@interface SKBlossom : UIView
+@interface SKEmblem : UIView
 @end
-@implementation SKBlossom
+
+@implementation SKEmblem
+
 - (void)drawRect:(CGRect)rect {
     CGContextRef ctx = UIGraphicsGetCurrentContext();
     CGFloat diameter = MIN(rect.size.width, rect.size.height) - 16;
     CGPoint c = CGPointMake(CGRectGetMidX(rect), CGRectGetMidY(rect));
-    CGRect circle = CGRectMake(c.x - diameter/2, c.y - diameter/2, diameter, diameter);
-    [[UIColor.whiteColor colorWithAlphaComponent:.65] setFill];
+    CGRect circle = CGRectMake(c.x - diameter / 2, c.y - diameter / 2, diameter, diameter);
+
+    [SKColor(14, 16, 20) setFill];
     [[UIBezierPath bezierPathWithOvalInRect:circle] fill];
-    [[SKColor(224, 157, 183) colorWithAlphaComponent:.32] setStroke];
-    UIBezierPath *orbit = [UIBezierPath bezierPathWithOvalInRect:CGRectInset(circle, -7, -7)];
-    orbit.lineWidth = 1;
-    [orbit stroke];
-    SKFlower(ctx, c, diameter * .32, -.15, 1);
-    SKFlower(ctx, CGPointMake(c.x + diameter * .36, c.y - diameter * .30), diameter * .09, .3, 1);
-    [SKColor(212, 131, 163) setFill];
-    [[UIBezierPath bezierPathWithOvalInRect:CGRectMake(c.x - diameter * .46, c.y + diameter * .20, 5, 5)] fill];
+    UIBezierPath *ring = [UIBezierPath bezierPathWithOvalInRect:circle];
+    [[SKEDGSilver() colorWithAlphaComponent:0.35] setStroke];
+    ring.lineWidth = 1;
+    [ring stroke];
+
+    // Metronome ticks: silver, longer every sixth step.
+    for (int i = 0; i < 24; i++) {
+        CGFloat a = i * M_PI * 2 / 24;
+        CGFloat r0 = diameter * 0.5;
+        CGFloat r1 = r0 + (i % 6 == 0 ? 7 : 3);
+        CGContextSaveGState(ctx);
+        CGContextTranslateCTM(ctx, c.x, c.y);
+        CGContextRotateCTM(ctx, a);
+        [[SKEDGSilver() colorWithAlphaComponent:(i % 6 == 0 ? 0.50 : 0.20)] setFill];
+        [[UIBezierPath bezierPathWithRect:CGRectMake(-0.5, -r1, 1, r1 - r0)] fill];
+        CGContextRestoreGState(ctx);
+    }
+
+    SKEDGMark(ctx, c, diameter * 0.30, 0, 1);
 }
+
 @end
 
 @interface DOSakuraView ()
@@ -109,14 +144,15 @@ static void SKFlower(CGContextRef ctx, CGPoint center, CGFloat radius, CGFloat a
 @end
 
 @implementation DOSakuraView
-+ (UIColor *)accentColor { return SKColor(183, 65, 114); }
+
++ (UIColor *)accentColor { return SKColor(0, 83, 160); }
 
 - (UILabel *)label:(NSString *)text size:(CGFloat)size weight:(UIFontWeight)weight {
     UILabel *label = [UILabel new];
     label.text = text;
     label.font = [[UIFontMetrics metricsForTextStyle:UIFontTextStyleBody] scaledFontForFont:[UIFont systemFontOfSize:size weight:weight] maximumPointSize:size * 1.4];
     label.adjustsFontForContentSizeCategory = YES;
-    label.textColor = SKColor(87, 49, 67);
+    label.textColor = SKEDGInk();
     label.numberOfLines = 0;
     label.textAlignment = NSTextAlignmentCenter;
     return label;
@@ -126,9 +162,9 @@ static void SKFlower(CGContextRef ctx, CGPoint center, CGFloat radius, CGFloat a
     UIButton *button = [UIButton buttonWithType:UIButtonTypeSystem];
     UIButtonConfiguration *config = primary ? UIButtonConfiguration.filledButtonConfiguration : UIButtonConfiguration.tintedButtonConfiguration;
     config.title = title;
-    config.baseBackgroundColor = primary ? self.class.accentColor : SKColor(244, 209, 224);
-    config.baseForegroundColor = primary ? UIColor.whiteColor : self.class.accentColor;
-    config.background.cornerRadius = 22;
+    config.baseBackgroundColor = primary ? self.class.accentColor : SKColor(28, 31, 38);
+    config.baseForegroundColor = primary ? UIColor.whiteColor : SKEDGSilver();
+    config.background.cornerRadius = 8;
     config.contentInsets = NSDirectionalEdgeInsetsMake(18, 22, 18, 22);
     button.configuration = config;
     button.titleLabel.font = [UIFont systemFontOfSize:17 weight:UIFontWeightSemibold];
@@ -139,9 +175,10 @@ static void SKFlower(CGContextRef ctx, CGPoint center, CGFloat radius, CGFloat a
 
 - (instancetype)initWithPage:(DOSakuraPage)page {
     if (!(self = [super initWithFrame:CGRectZero])) return nil;
-    self.overrideUserInterfaceStyle = UIUserInterfaceStyleLight;
-    self.backgroundColor = SKColor(255, 247, 250);
+    self.overrideUserInterfaceStyle = UIUserInterfaceStyleDark;
+    self.backgroundColor = SKColor(8, 9, 12);
     self.tintColor = self.class.accentColor;
+
     SKBackdrop *backdrop = [SKBackdrop new];
     backdrop.backgroundColor = UIColor.clearColor;
     backdrop.userInteractionEnabled = NO;
@@ -149,15 +186,19 @@ static void SKFlower(CGContextRef ctx, CGPoint center, CGFloat radius, CGFloat a
     backdrop.translatesAutoresizingMaskIntoConstraints = NO;
     [self addSubview:backdrop];
 
-    UILabel *brand = [self label:@"樱" size:22 weight:UIFontWeightSemibold];
+    // Angular EDG wordmark instead of the previous floral brand mark.
+    UILabel *brand = [self label:@"EDG" size:22 weight:UIFontWeightHeavy];
     brand.textAlignment = NSTextAlignmentLeft;
+    brand.textColor = SKEDGInk();
+    brand.accessibilityIdentifier = @"edg.brand";
     brand.translatesAutoresizingMaskIntoConstraints = NO;
     [self addSubview:brand];
+
     NSString *badge = page == DOSakuraPageWelcome ? @"●  待启动" :
         (page == DOSakuraPageJailbreak ? @"●  准备中" :
-        (page == DOSakuraPageSecurity ? @"●  扫描中" : @"●  已越狱"));
+        (page == DOSakuraPageSecurity ? @"●  扫描中" : @"●  已就绪"));
     self.badge = [self label:badge size:11 weight:UIFontWeightMedium];
-    self.badge.textColor = self.class.accentColor;
+    self.badge.textColor = SKEDGSilver();
     self.badge.translatesAutoresizingMaskIntoConstraints = NO;
     [self addSubview:self.badge];
 
@@ -175,14 +216,15 @@ static void SKFlower(CGContextRef ctx, CGPoint center, CGFloat radius, CGFloat a
     stack.spacing = 16;
     [content addSubview:stack];
 
-    SKBlossom *blossom = [SKBlossom new];
-    blossom.backgroundColor = UIColor.clearColor;
-    blossom.isAccessibilityElement = NO;
-    blossom.translatesAutoresizingMaskIntoConstraints = NO;
-    [blossom.heightAnchor constraintEqualToConstant:page == DOSakuraPageWelcome ? 180 : 125].active = YES;
-    [stack addArrangedSubview:blossom];
-    [stack setCustomSpacing:32 afterView:blossom];
-    NSString *headline = page == DOSakuraPageJailbreak ? @"正在越狱" :
+    SKEmblem *emblem = [SKEmblem new];
+    emblem.backgroundColor = UIColor.clearColor;
+    emblem.isAccessibilityElement = NO;
+    emblem.translatesAutoresizingMaskIntoConstraints = NO;
+    [emblem.heightAnchor constraintEqualToConstant:page == DOSakuraPageWelcome ? 180 : 125].active = YES;
+    [stack addArrangedSubview:emblem];
+    [stack setCustomSpacing:32 afterView:emblem];
+
+    NSString *headline = page == DOSakuraPageJailbreak ? @"正在初始化" :
         (page == DOSakuraPageSecurity ? @"安全扫描" : @"悬浮控制");
     self.headline = [self label:headline size:26 weight:UIFontWeightSemibold];
     self.headline.hidden = page == DOSakuraPageWelcome;
@@ -203,18 +245,20 @@ static void SKFlower(CGContextRef ctx, CGPoint center, CGFloat radius, CGFloat a
     self.activity.hidesWhenStopped = YES;
     self.activity.hidden = YES;
     [stack addArrangedSubview:self.activity];
+
     NSString *status = page == DOSakuraPageWelcome ? @"" :
         (page == DOSakuraPageJailbreak ? @"正在检查设备…" :
         (page == DOSakuraPageSecurity ? @"正在检查运行环境…" : @"悬浮尚未开启"));
     self.statusLabel = [self label:status size:12 weight:UIFontWeightRegular];
-    self.statusLabel.textColor = SKColor(133, 95, 111);
+    self.statusLabel.textColor = SKEDGMuted();
     self.statusLabel.hidden = page == DOSakuraPageWelcome;
     self.statusLabel.accessibilityIdentifier = @"sakura.status";
     self.statusLabel.accessibilityTraits |= UIAccessibilityTraitUpdatesFrequently;
     [stack addArrangedSubview:self.statusLabel];
+
     self.logView = [UITextView new];
     self.logView.font = [UIFont monospacedSystemFontOfSize:11 weight:UIFontWeightRegular];
-    self.logView.textColor = SKColor(107, 69, 87);
+    self.logView.textColor = SKColor(200, 205, 212);
     self.logView.backgroundColor = UIColor.clearColor;
     self.logView.editable = NO;
     self.logView.textContainerInset = UIEdgeInsetsZero;
@@ -254,14 +298,17 @@ static void SKFlower(CGContextRef ctx, CGPoint center, CGFloat radius, CGFloat a
     ]];
     return self;
 }
+
 - (void)setStatus:(NSString *)text error:(BOOL)error {
     self.statusLabel.text = text;
     self.statusLabel.hidden = text.length == 0;
-    self.statusLabel.textColor = error ? SKColor(167, 40, 74) : SKColor(133, 95, 111);
+    self.statusLabel.textColor = error ? SKEDGDanger() : SKEDGMuted();
 }
+
 - (void)setBusy:(BOOL)busy {
     self.activity.hidden = !busy;
     if (busy) [self.activity startAnimating]; else [self.activity stopAnimating];
     self.primaryButton.enabled = !busy;
 }
+
 @end
