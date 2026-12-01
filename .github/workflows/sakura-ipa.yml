@@ -70,11 +70,12 @@ jobs:
       - name: Preflight (source tree)
         run: python3 Tools/ci_preflight.py
 
-      - name: Stage upstream Dopamine 3.0.12 runtime
+      - name: Stage upstream Dopamine 3.0.12 runtime (deps only)
         run: |
           set -eux
-          python3 Tools/prepare_dependencies.py
-          python3 Tools/ci_preflight.py --after-deps
+          # Do not build the memory runtime here: libjailbreak links against
+          # libroothider, which the next step has to produce first.
+          R20_SKIP_MEMORY_RUNTIME=1 python3 Tools/prepare_dependencies.py
 
       - name: Build patched libroothider (Sakura sandbox policy)
         run: |
@@ -83,6 +84,14 @@ jobs:
           ldid -Cadhoc -S BaseBin/libroothider/libroothider.dylib
           cp BaseBin/libroothider/libroothider.dylib BaseBin/.build/libroothider.dylib
           shasum -a 256 BaseBin/.build/libroothider.dylib
+
+      - name: Build memory runtime (libjailbreak)
+        run: |
+          set -eux
+          python3 Tools/build_memory_runtime.py
+
+      - name: Preflight (after deps)
+        run: python3 Tools/ci_preflight.py --after-deps
 
       - name: Show build targets
         run: |
