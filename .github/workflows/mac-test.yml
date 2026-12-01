@@ -1,0 +1,15 @@
+name: mac-test
+
+on:
+  workflow_dispatch:
+
+jobs:
+  probe:
+    runs-on: macos-14
+    steps:
+      - name: Runner info
+        run: |
+          sw_vers
+          uname -m
+          xcodebuild -version
+          echo "MAC RUNNER OK"
