@@ -7,7 +7,18 @@
 #import <mach-o/loader.h>
 #import <notify.h>
 #import <signal.h>
+#if defined(__cplusplus)
+// This is an ObjC++ translation unit.  Including <stdatomic.h> here makes the
+// SDK's <atomic> unparseable (it defines _Atomic as a macro), so map the C11
+// spelling the rest of this file uses onto the C++ facilities instead.
+#include <atomic>
+#define _Atomic(T) std::atomic<T>
+using std::memory_order_relaxed;
+using std::memory_order_acquire;
+using std::memory_order_release;
+#else
 #import <stdatomic.h>
+#endif
 #import <math.h>
 #import <string.h>
 #import <unistd.h>
