@@ -279,22 +279,28 @@ extern char **environ;
 
 - (void)updateJailbreakState
 {
-    static dispatch_once_t onceToken;
-    dispatch_once(&onceToken, ^{
-        char *jbVersionC = NULL;
-        _isJailbroken = jbclient_dopamine_is_jailbroken(&jbVersionC);
-        if (jbVersionC) {
-            _jailbrokenVersion = [NSString stringWithUTF8String:jbVersionC];
-            free(jbVersionC);
-        }
-    });
+    // No dispatch_once: the state changes when the user runs the jailbreak, and
+    // a cached negative result would stick for the whole process lifetime.
+    char *jbVersionC = NULL;
+    BOOL dopamine = jbclient_dopamine_is_jailbroken(&jbVersionC);
+    // Any live roothide jailbreak counts. A different roothide tool installs its
+    // own jbserver and never answers the Dopamine domain, so requiring the
+    // Dopamine half made an already-jailbroken device report "not jailbroken".
+    _isJailbroken = jbclient_roothide_jailbroken() || dopamine;
+    if (jbVersionC) {
+        _jailbrokenVersion = [NSString stringWithUTF8String:jbVersionC];
+        free(jbVersionC);
+    }
 }
 
 - (BOOL)refreshJailbreakState
 {
     [self updateJailbreakState];
     char *version = NULL;
-    BOOL active = jbclient_roothide_jailbroken() && jbclient_dopamine_is_jailbroken(&version);
+    BOOL dopamineActive = jbclient_dopamine_is_jailbroken(&version);
+    // Accept a roothide jailbreak installed by another tool: the environment is
+    // jailbroken even though the Dopamine basebin is absent.
+    BOOL active = jbclient_roothide_jailbroken() || dopamineActive;
     [self setJailbroken:active withVersion:version ? [NSString stringWithUTF8String:version] : nil];
     if (!active) _jailbrokenVersion = nil;
     free(version);
