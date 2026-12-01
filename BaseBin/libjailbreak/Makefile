@@ -3,7 +3,7 @@ TARGET = libjailbreak.dylib
 CC = clang
 
 CFLAGS = -framework Foundation -framework CoreServices -framework Security -framework IOKit -framework IOSurface -framework IOMobileFramebuffer -framework CoreGraphics -framework ImageIO -lMobileGestalt -I../.include -I../_external/modules/litehook/src -isysroot $(shell xcrun --sdk iphoneos --show-sdk-path) -arch arm64 -arch arm64e -miphoneos-version-min=15.0 -fobjc-arc -dynamiclib -install_name @loader_path/$(TARGET) -I../.include/libarchive -D BUILD_STANDALONE=$(BUILD_STANDALONE)
-LDFLAGS = -larchive -lbsm -L../.build -F ../_external/frameworks -lchoma
+LDFLAGS = -larchive -lbsm -L../.build -L../libroothider -F ../_external/frameworks -lchoma
 
 LDFLAGS += -Wl,-reexport-lroothider
 
