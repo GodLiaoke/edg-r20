@@ -27,7 +27,9 @@ permissions:
 
 jobs:
   build:
-    runs-on: macos-14
+    # macos-14 is not assignable on this account (job is cancelled with zero
+    # steps); macos-latest is. Proven with a minimal probe workflow.
+    runs-on: macos-latest
     timeout-minutes: 150
     env:
       SCHEME_TARGET: Dopamine
