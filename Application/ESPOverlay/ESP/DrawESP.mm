@@ -1509,8 +1509,8 @@ static inline bool ReadAndroidStyleBoneArray(uint64_t mesh, TArrayView64 &outTra
 }
 
 static uint64_t FindBestCharacterMeshComponent(uint64_t character, uint64_t defaultMesh) {
-    static inline uint64_t kActorInstanceComponents = DFMOffsets::AActor::InstanceComponents;
-    static inline uint64_t kActorBlueprintCreatedComponents = DFMOffsets::AActor::BlueprintCreatedComponents;
+    const uint64_t kActorInstanceComponents = DFMOffsets::AActor::InstanceComponents;
+    const uint64_t kActorBlueprintCreatedComponents = DFMOffsets::AActor::BlueprintCreatedComponents;
     const uint64_t arraysToScan[2] = {
         character + kActorInstanceComponents,
         character + kActorBlueprintCreatedComponents
