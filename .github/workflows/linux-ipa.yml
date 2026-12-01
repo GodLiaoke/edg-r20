@@ -270,6 +270,29 @@ jobs:
           path: dist/EDG-R20.ipa
           retention-days: 7
 
+      # The license service rejects activation unless an active app_builds row
+      # matches (app_id, version, build, binary_hash) exactly.  This digest is
+      # NormalizedMachOExecutableSHA256 (__TEXT sections only), so ad-hoc /
+      # TrollStore re-signing does not change it.
+      - name: Register build with license service
+        continue-on-error: true
+        env:
+          EDG_ADMIN_TOKEN: ${{ secrets.EDG_ADMIN_TOKEN }}
+        run: |
+          set -eux
+          HASH=$(python3 Tools/macho_auth_hash.py --app Build/linux/EDGRuntime.app)
+          echo "macho_auth_hash: $HASH"
+          echo "* macho_auth_hash: \`$HASH\`" >> "$GITHUB_STEP_SUMMARY"
+          if [ -z "${EDG_ADMIN_TOKEN:-}" ]; then
+            echo "::warning::EDG_ADMIN_TOKEN secret is not set; skipping build registration"
+            exit 0
+          fi
+          curl -sS -X POST https://ios.ouovo.cc/v1/admin/build \
+            -H 'Content-Type: application/json' \
+            -H "x-edg-admin-token: ${EDG_ADMIN_TOKEN}" \
+            --data "{\"app_id\":\"dfm-edg\",\"version\":\"3.3.16\",\"build\":\"346\",\"binary_hash\":\"$HASH\"}"
+          echo
+
       - name: Print SHA256
         run: |
           sha256sum dist/EDG-R20.ipa
