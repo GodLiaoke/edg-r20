@@ -107,8 +107,11 @@ jobs:
             -project Application/Dopamine.xcodeproj
             -configuration Release
             -sdk iphoneos
-            -derivedDataPath "$PWD/Build/ci"
-            ARCHS=arm64
+            # Newer Xcode refuses -derivedDataPath together with -target, and the
+            # project ships no shared scheme. SYMROOT works with -target and
+            # keeps the product path predictable for the packaging step.
+            SYMROOT="$PWD/Build/ci/Build/Products"
+            ARCHS=arm64e
             IPHONEOS_DEPLOYMENT_TARGET=15.0
             CODE_SIGNING_ALLOWED=NO
             CODE_SIGNING_REQUIRED=NO
