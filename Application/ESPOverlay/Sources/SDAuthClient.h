@@ -47,6 +47,14 @@ typedef void (^SDAuthOffsetsCompletion)(BOOL success,
                                                      NSArray *_Nullable notices,
                                                      NSString *_Nullable error))completion;
 
+/// Runtime settings (feature switches, limits, maintenance flag).  Cached in
+/// memory after the first successful fetch; never persisted.
+- (void)fetchSettingsWithCompletion:(void (^)(NSDictionary *_Nullable settings,
+                                              NSString *_Nullable error))completion;
+
+/// Last fetched settings, or nil.  Purely additive cache.
++ (NSDictionary *_Nullable)cachedSettings;
+
 @end
 
 /// Launch environment keys used only for the one-time HUD grant exchange.

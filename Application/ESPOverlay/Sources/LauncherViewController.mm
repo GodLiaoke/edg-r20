@@ -509,6 +509,13 @@ static int SpawnHUD(pid_t *outPID) {
         [self fetchOffsetsThenStart];
         return;
     }
+    // Server-side kill switch: maintenance=true 时拒绝启动绘制。
+    NSNumber *maintenance = SDAuthClient.cachedSettings[@"maintenance"];
+    if ([maintenance isKindOfClass:NSNumber.class] && maintenance.boolValue) {
+        self.statusOverride = @"服务器维护中，请稍后再试";
+        [self refreshStatus];
+        return;
+    }
     if (![[DOEnvironmentManager sharedManager] refreshJailbreakState]) {
         self.statusOverride = @"当前越狱环境已失效，请重新打开应用检查。";
         [self refreshStatus];

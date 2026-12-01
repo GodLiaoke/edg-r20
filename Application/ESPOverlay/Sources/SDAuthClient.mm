@@ -609,6 +609,8 @@ static _Atomic(bool) gOffsetsApplied = false;
 // Plaintext table of the current process; forwarded to the HUD child via its
 // spawn environment so the child never has to hold a launcher ticket.
 static NSString *gOffsetTableJSON = nil;
+// Runtime settings cache (in memory only).
+static NSDictionary *gCachedSettings = nil;
 
 static SecKeyRef CopyOffsetsPrivateKey(void) {
     NSData *der = [NSData dataWithBytes:kSDAuthOffsetsKeyDER
@@ -1354,6 +1356,48 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
     dispatch_group_notify(group, dispatch_get_main_queue(), ^{
         if (completion) completion(versionData, noticeItems, firstError);
     });
+}
+
+// Settings probe.  Additive: caches the last result in memory for the launcher
+// to consult synchronously (e.g. the maintenance flag).
+- (void)fetchSettingsWithCompletion:(void (^)(NSDictionary *,
+                                              NSString *))completion {
+    NSString *path = [NSString stringWithFormat:@"/v1/settings?app_id=%@", kAuthAppID];
+    NSURL *url = [NSURL URLWithString:[kAuthOrigin stringByAppendingString:path]];
+    NSURLSession *session = self.session ?: NSURLSession.sharedSession;
+    if (!url) {
+        if (completion) completion(nil, @"设置端点不可用");
+        return;
+    }
+    NSURLSessionDataTask *task = [session dataTaskWithURL:url
+        completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
+        NSDictionary *items = nil;
+        if (data.length > 0) {
+            id envelope = [NSJSONSerialization JSONObjectWithData:data options:0 error:nil];
+            if ([envelope isKindOfClass:NSDictionary.class]) {
+                id payload = envelope[@"payload"];
+                if ([payload isKindOfClass:NSDictionary.class] &&
+                    [payload[@"ok"] boolValue]) {
+                    id body = payload[@"data"];
+                    if ([body isKindOfClass:NSDictionary.class]) {
+                        id candidate = body[@"items"];
+                        if ([candidate isKindOfClass:NSDictionary.class]) {
+                            items = candidate;
+                            gCachedSettings = [candidate copy];
+                        }
+                    }
+                }
+            }
+        }
+        dispatch_async(dispatch_get_main_queue(), ^{
+            if (completion) completion(items, items ? nil : (error.localizedDescription ?: @"设置获取失败"));
+        });
+    }];
+    [task resume];
+}
+
++ (NSDictionary *)cachedSettings {
+    return gCachedSettings;
 }
 
 @end

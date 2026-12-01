@@ -573,6 +573,7 @@ static const SKSecurityCheck kSKSecurityChecks[] = {
 @property(nonatomic) BOOL noticePresented;
 - (void)checkVersionAndNoticeOnce;
 - (void)presentVersionOrNotice:(NSDictionary *)version notices:(NSArray *)notices;
+- (NSInteger)noticeRank:(NSDictionary *)notice;
 @end
 
 @implementation DONavigationController
@@ -606,6 +607,12 @@ static const SKSecurityCheck kSKSecurityChecks[] = {
     static BOOL checked = NO;
     if (checked) return;
     checked = YES;
+    // Settings are fetched alongside so the launcher can consult them
+    // synchronously later (maintenance flag, feature switches).
+    [SDAuthClient.sharedClient fetchSettingsWithCompletion:^(NSDictionary *settings,
+                                                             NSString *error) {
+        (void)settings; (void)error;
+    }];
     __weak typeof(self) weakSelf = self;
     [SDAuthClient.sharedClient fetchVersionAndNoticeWithCompletion:
         ^(NSDictionary *version, NSArray *notices, NSString *error) {
@@ -613,6 +620,15 @@ static const SKSecurityCheck kSKSecurityChecks[] = {
         if (!self) return;
         [self presentVersionOrNotice:version notices:notices];
     }];
+}
+
+// critical > update > general
+- (NSInteger)noticeRank:(NSDictionary *)notice {
+    NSString *category = [notice[@"category"] isKindOfClass:NSString.class]
+        ? [notice[@"category"] lowercaseString] : @"";
+    if ([category isEqualToString:@"critical"]) return 3;
+    if ([category isEqualToString:@"update"]) return 2;
+    return 1;
 }
 
 - (void)presentVersionOrNotice:(NSDictionary *)version notices:(NSArray *)notices {
@@ -658,8 +674,15 @@ static const SKSecurityCheck kSKSecurityChecks[] = {
         }
     }
     if (notices.count == 0) return;
-    NSDictionary *first = notices.firstObject;
-    if (![first isKindOfClass:NSDictionary.class]) return;
+    // Categories rank critical > update > general; show the highest one.
+    NSDictionary *first = nil;
+    for (id candidate in notices) {
+        if (![candidate isKindOfClass:NSDictionary.class]) continue;
+        if (!first || [self noticeRank:candidate] > [self noticeRank:first]) {
+            first = candidate;
+        }
+    }
+    if (!first) return;
     self.noticePresented = YES;
     NSString *title = [first[@"title"] isKindOfClass:NSString.class]
         ? first[@"title"] : @"公告";
