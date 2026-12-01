@@ -55,6 +55,10 @@ typedef void (^SDAuthOffsetsCompletion)(BOOL success,
 /// Last fetched settings, or nil.  Purely additive cache.
 + (NSDictionary *_Nullable)cachedSettings;
 
+/// Server-side feature gate.  Returns NO only when the keys exists in the cached
+/// settings and is false; unknown keys keep the user's local choice.
+FOUNDATION_EXPORT BOOL SDAuthFeatureAllowed(const char *key);
+
 @end
 
 /// Launch environment keys used only for the one-time HUD grant exchange.

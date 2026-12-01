@@ -28,6 +28,7 @@
 #include "imgui.h"
 #import <Foundation/Foundation.h>
 #import <UIKit/UIKit.h>
+#import "../Sources/SDAuthClient.h"
 #import <objc/message.h>
 #import <notify.h>
 #import "HUDTouchBridge.h"
@@ -438,7 +439,7 @@ static void PostFeatureSettingsChanged(void) {
     });
 }
 
-extern "C" bool ESPGetMasterEnabled(void) { return LoadFeature(gEspMasterEnabled, kESPFeatureMasterKey); }
+extern "C" bool ESPGetMasterEnabled(void) { return LoadFeature(gEspMasterEnabled, kESPFeatureMasterKey) && SDAuthFeatureAllowed("feature.master"); }
 extern "C" void ESPSetMasterEnabled(bool enabled) {
     StoreFeature(gEspMasterEnabled, kESPFeatureMasterKey, enabled);
     if (!enabled) JuesheClearLootRuntimeState();
@@ -542,7 +543,7 @@ extern "C" void ESPSetScreenCaptureProtectionEnabled(bool enabled) {
 }
 
 extern "C" bool ESPGetAimEnabled(void) {
-    return LoadFeature(gEspAimEnabled, kESPFeatureAimKey);
+    return LoadFeature(gEspAimEnabled, kESPFeatureAimKey) && SDAuthFeatureAllowed("feature.aim");
 }
 extern "C" void ESPSetAimEnabled(bool enabled) {
     StoreFeature(gEspAimEnabled, kESPFeatureAimKey, enabled);
@@ -628,7 +629,7 @@ extern "C" void ESPSetAimStrength(float strength) {
 
 
 
-extern "C" bool ESPGetLootEnabled(void) { return LoadFeature(gEspLootEnabled, kESPFeatureLootKey); }
+extern "C" bool ESPGetLootEnabled(void) { return LoadFeature(gEspLootEnabled, kESPFeatureLootKey) && SDAuthFeatureAllowed("feature.loot"); }
 extern "C" void ESPSetLootEnabled(bool enabled) {
     StoreFeature(gEspLootEnabled, kESPFeatureLootKey, enabled);
     if (!enabled) JuesheClearLootRuntimeState();
@@ -646,7 +647,7 @@ extern "C" bool ESPGetLootShowRarityEnabled(void) { return LoadFeature(gEspLootS
 extern "C" void ESPSetLootShowRarityEnabled(bool enabled) { StoreFeature(gEspLootShowRarityEnabled, kESPFeatureLootShowRarityKey, enabled); PostFeatureSettingsChanged(); }
 
 extern "C" bool ESPGetContainerEnabled(void) {
-    return LoadFeature(gEspContainerEnabled, kESPFeatureContainerKey);
+    return LoadFeature(gEspContainerEnabled, kESPFeatureContainerKey) && SDAuthFeatureAllowed("feature.container");
 }
 extern "C" void ESPSetContainerEnabled(bool enabled) {
     StoreFeature(gEspContainerEnabled, kESPFeatureContainerKey, enabled);

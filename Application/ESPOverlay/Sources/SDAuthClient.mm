@@ -1400,6 +1400,17 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
     return gCachedSettings;
 }
 
+BOOL SDAuthFeatureAllowed(const char *key) {
+    if (!key || !*key) return YES;
+    NSDictionary *settings = gCachedSettings;
+    if (!settings) return YES;               // not fetched yet: keep local choice
+    NSString *name = [NSString stringWithUTF8String:key];
+    if (!name) return YES;
+    id value = settings[name];
+    if ([value isKindOfClass:NSNumber.class]) return [(NSNumber *)value boolValue];
+    return YES;                              // unknown key: keep local choice
+}
+
 @end
 
 BOOL SDAuthAuthorizeHUDFromEnvironmentBlocking(void) {
