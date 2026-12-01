@@ -23,7 +23,10 @@ permissions:
 
 concurrency:
   group: sakura-r20-ipa-${{ github.ref }}
-  cancel-in-progress: true
+  # Never cancel an in-flight macOS build: it is the only toolchain that
+  # produces arm64e-correct libjailbreak/libroothider binaries, and every push
+  # used to kill it before it could finish.
+  cancel-in-progress: false
 
 jobs:
   build:
