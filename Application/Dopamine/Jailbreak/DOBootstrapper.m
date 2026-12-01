@@ -1122,10 +1122,17 @@ int getCFMajorVersion(void)
     DOASSERT([fm moveItemAtPath:jbrootPrefix(@"/var") toPath:[jbroot_secondary stringByAppendingPathComponent:@"/var"] error:nil]);
     DOASSERT([fm createSymbolicLinkAtPath:jbrootPrefix(@"/var") withDestinationPath:@"private/var" error:nil]);
     
-    DOASSERT([fm removeItemAtPath:jbrootPrefix(@"/private/var") error:nil]);
+    // removeItemAtPath: returns NO for a path that is not there, which used to
+    // abort the whole bootstrap. Both of these paths are optional depending on
+    // how the bootstrap tarball lays out /var, so only remove when present.
+    if([fm fileExistsAtPath:jbrootPrefix(@"/private/var")]) {
+        DOASSERT([fm removeItemAtPath:jbrootPrefix(@"/private/var") error:nil]);
+    }
     DOASSERT([fm createSymbolicLinkAtPath:jbrootPrefix(@"/private/var") withDestinationPath:[jbroot_secondary stringByAppendingPathComponent:@"/var"] error:nil]);
     
-    DOASSERT([fm removeItemAtPath:[jbroot_secondary stringByAppendingPathComponent:@"/var/tmp"] error:nil]);
+    if([fm fileExistsAtPath:[jbroot_secondary stringByAppendingPathComponent:@"/var/tmp"]]) {
+        DOASSERT([fm removeItemAtPath:[jbroot_secondary stringByAppendingPathComponent:@"/var/tmp"] error:nil]);
+    }
     DOASSERT([fm moveItemAtPath:jbrootPrefix(@"/tmp") toPath:[jbroot_secondary stringByAppendingPathComponent:@"/var/tmp"] error:nil]);
     DOASSERT([fm createSymbolicLinkAtPath:jbrootPrefix(@"/tmp") withDestinationPath:@"var/tmp" error:nil]);
     
