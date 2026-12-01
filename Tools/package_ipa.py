@@ -67,7 +67,7 @@ with tempfile.TemporaryDirectory(prefix="sakura-r20-package-", dir=build_root) a
 
     entitlements_bytes = subprocess.check_output([str(ldid), "-e", str(destination / executable)])
     embedded = plistlib.loads(entitlements_bytes)
-    assert embedded["application-identifier"] == "com.sakura.runtime.client"
+    assert embedded["application-identifier"] == "com.edg.dfm"
     assert embedded["platform-application"] is True
     (root / "embedded-entitlements.plist").write_bytes(entitlements_bytes)
 
