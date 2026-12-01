@@ -16,7 +16,7 @@ struct Identity {
 };
 static_assert(sizeof(Identity)==32);
 static_assert(DFMOffsets::UObject::ClassPrivate_C==8 && DFMOffsets::UObject::OuterPrivate_C==16 &&
-    DFMOffsets::UObject::NamePrivate==28 && DFMOffsets::UObject::InternalIndex==36);
+    DFMOffsets::UObject::NamePrivate_C==28 && DFMOffsets::UObject::InternalIndex_C==36);
 template<class Read> bool ReadIdentity(Read &read,uint64_t actor,Identity &out) {
     out={};if(!Valid(actor)||!read(actor+8,&out,sizeof(out)))return false;
     out.cls=Pointer(out.cls);out.outer=Pointer(out.outer);return Valid(out.cls)&&Valid(out.outer);

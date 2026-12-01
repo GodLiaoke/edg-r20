@@ -42,9 +42,10 @@ namespace UObject {
     inline uint64_t ClassPrivate = ClassPrivate_C;
     constexpr uint64_t OuterPrivate_C = 0x10;
     inline uint64_t OuterPrivate = OuterPrivate_C;
-    inline uint64_t NamePrivate = 0x1c;
-    inline uint64_t InternalIndex = 0x24;
-    inline uint64_t ObjectFlags = 0x18;
+    constexpr uint64_t NamePrivate_C = 0x1c;
+    inline uint64_t NamePrivate = NamePrivate_C;
+    constexpr uint64_t InternalIndex_C = 0x24;
+    inline uint64_t InternalIndex = InternalIndex_C;    inline uint64_t ObjectFlags = 0x18;
 }
 namespace UObjectIndex {
     inline uint64_t GPWeaponBulletBaseClass = 0x51d;

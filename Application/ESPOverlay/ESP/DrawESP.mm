@@ -1104,8 +1104,8 @@ static void PruneJuesheSkeletonCaches(double now) {
 }
 
 struct RecoveredLootOffsets {
-    static constexpr uint64_t CameraPOV = DFMOffsets::APlayerCameraManager::POV;
-    static constexpr uint64_t InventoryName = DFMOffsets::APickupBase::InventoryIdName;
+    static inline uint64_t CameraPOV = DFMOffsets::APlayerCameraManager::POV;
+    static inline uint64_t InventoryName = DFMOffsets::APickupBase::InventoryIdName;
 };
 
 static constexpr ImU32 kRecoveredLootColors[] = {
@@ -1509,8 +1509,8 @@ static inline bool ReadAndroidStyleBoneArray(uint64_t mesh, TArrayView64 &outTra
 }
 
 static uint64_t FindBestCharacterMeshComponent(uint64_t character, uint64_t defaultMesh) {
-    static constexpr uint64_t kActorInstanceComponents = DFMOffsets::AActor::InstanceComponents;
-    static constexpr uint64_t kActorBlueprintCreatedComponents = DFMOffsets::AActor::BlueprintCreatedComponents;
+    static inline uint64_t kActorInstanceComponents = DFMOffsets::AActor::InstanceComponents;
+    static inline uint64_t kActorBlueprintCreatedComponents = DFMOffsets::AActor::BlueprintCreatedComponents;
     const uint64_t arraysToScan[2] = {
         character + kActorInstanceComponents,
         character + kActorBlueprintCreatedComponents
@@ -3500,20 +3500,20 @@ static void ResetDirectReadCachesIfNeeded(uint64_t baseAddress) {
 
 
 struct JuesheEspOffsets {
-    static constexpr uint64_t ObjectNameIndex = DFMOffsets::UObject::NamePrivate;
-    static constexpr uint64_t ControllerPawn = DFMOffsets::AController::Pawn;
-    static constexpr uint64_t DeadByte = DFMOffsets::AGPCharacterBase::LastIsDead;
-    static constexpr uint64_t HealthComp = DFMOffsets::AGPCharacterBase::HealthComp;
-    static constexpr uint64_t DFMHealthDataComponent = DFMOffsets::ADFMCharacter::DFMHealthDataComponent;
-    static constexpr uint64_t HealthSet = DFMOffsets::UGPHealthDataComponent::HealthSet;
-    static constexpr uint64_t Health = DFMOffsets::UGPAttributeSetHealth::Health;
-    static constexpr uint64_t MaxHealth = DFMOffsets::UGPAttributeSetHealth::MaxHealth;
-    static constexpr uint64_t AttrValue = DFMOffsets::FGPGameplayAttributeData::CurrentValue;
-    static constexpr uint64_t PlayerState = DFMOffsets::APawn::PlayerState;
-    static constexpr uint64_t PlayerName = DFMOffsets::APlayerState::PlayerNamePrivate;
-    static constexpr uint64_t HeldWeaponRoot = DFMOffsets::AGPCharacterBase::CacheCurWeapon;
-    static constexpr uint64_t HeldWeaponCode = DFMOffsets::AWeaponBase::WeaponID;
-    static constexpr uint64_t HeroCode = DFMOffsets::ADFMPlayerState::HeroID;
+    static inline uint64_t ObjectNameIndex = DFMOffsets::UObject::NamePrivate;
+    static inline uint64_t ControllerPawn = DFMOffsets::AController::Pawn;
+    static inline uint64_t DeadByte = DFMOffsets::AGPCharacterBase::LastIsDead;
+    static inline uint64_t HealthComp = DFMOffsets::AGPCharacterBase::HealthComp;
+    static inline uint64_t DFMHealthDataComponent = DFMOffsets::ADFMCharacter::DFMHealthDataComponent;
+    static inline uint64_t HealthSet = DFMOffsets::UGPHealthDataComponent::HealthSet;
+    static inline uint64_t Health = DFMOffsets::UGPAttributeSetHealth::Health;
+    static inline uint64_t MaxHealth = DFMOffsets::UGPAttributeSetHealth::MaxHealth;
+    static inline uint64_t AttrValue = DFMOffsets::FGPGameplayAttributeData::CurrentValue;
+    static inline uint64_t PlayerState = DFMOffsets::APawn::PlayerState;
+    static inline uint64_t PlayerName = DFMOffsets::APlayerState::PlayerNamePrivate;
+    static inline uint64_t HeldWeaponRoot = DFMOffsets::AGPCharacterBase::CacheCurWeapon;
+    static inline uint64_t HeldWeaponCode = DFMOffsets::AWeaponBase::WeaponID;
+    static inline uint64_t HeroCode = DFMOffsets::ADFMPlayerState::HeroID;
 };
 
 struct JuesheSkeletonResult {
@@ -5618,12 +5618,12 @@ bool ESPBuildFrame(ImDrawList *draw_list,
         }
     };
 
-    constexpr uint64_t persistentLevelOffset = DFMOffsets::Global::PersistentLevel;
-    constexpr uint64_t gameInstanceRootOffset = DFMOffsets::Global::GameInstanceRoot;
-    constexpr uint64_t localPlayersOffset = DFMOffsets::Global::LocalPlayers;
-    constexpr uint64_t localPlayerControllerOffset = DFMOffsets::Global::LocalPlayerController;
-    constexpr uint64_t playerCameraManagerOffset = DFMOffsets::Global::PlayerCameraManager;
-    constexpr uint64_t acknowledgedPawnOffset = DFMOffsets::Global::AcknowledgedPawn;
+    const uint64_t persistentLevelOffset = DFMOffsets::Global::PersistentLevel;
+    const uint64_t gameInstanceRootOffset = DFMOffsets::Global::GameInstanceRoot;
+    const uint64_t localPlayersOffset = DFMOffsets::Global::LocalPlayers;
+    const uint64_t localPlayerControllerOffset = DFMOffsets::Global::LocalPlayerController;
+    const uint64_t playerCameraManagerOffset = DFMOffsets::Global::PlayerCameraManager;
+    const uint64_t acknowledgedPawnOffset = DFMOffsets::Global::AcknowledgedPawn;
 
     uint64_t lastReadAddress=0;int lastReadError=0;
     auto memoryRead=[&](uint64_t a,void *b,size_t n){

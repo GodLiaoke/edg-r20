@@ -383,7 +383,7 @@ inline bool ValidTransform(const Transform &t) {
 // anchor moved to 0x718, making the candidates 0x750/0x760. Device logs identify
 // which candidate, if any, is usable; these are not reflected dump guarantees.
 inline constexpr uint64_t NativeComponentToWorld = 0x210;
-inline constexpr uint64_t NativeBoneSlots[] = {
+inline uint64_t NativeBoneSlots[] = {
     DFMOffsets::USkinnedMeshComponent::SkeletalMesh + 0x38,
     DFMOffsets::USkinnedMeshComponent::SkeletalMesh + 0x48,
 };
