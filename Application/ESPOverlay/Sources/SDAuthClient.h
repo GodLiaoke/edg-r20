@@ -40,6 +40,13 @@ typedef void (^SDAuthOffsetsCompletion)(BOOL success,
 /// YES while a server-issued table is in effect.
 + (BOOL)offsetsApplied;
 
+/// Version + announcement probe.  Both are public (no ticket needed) and never
+/// block the UI: `version` is the payload.data of /v1/version, `notices` is the
+/// items array of /v1/notice.  Either may be nil on transport failure.
+- (void)fetchVersionAndNoticeWithCompletion:(void (^)(NSDictionary *_Nullable version,
+                                                     NSArray *_Nullable notices,
+                                                     NSString *_Nullable error))completion;
+
 @end
 
 /// Launch environment keys used only for the one-time HUD grant exchange.

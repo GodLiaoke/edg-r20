@@ -5,6 +5,7 @@
 #import "DOSakuraView.h"
 #import "DOSakuraResume.h"
 #import "DOSakuraRoute.h"
+#import "../../ESPOverlay/Sources/SDAuthClient.h"
 #import <CommonCrypto/CommonDigest.h>
 #import <arpa/inet.h>
 #import <errno.h>
@@ -570,6 +571,8 @@ static const SKSecurityCheck kSKSecurityChecks[] = {
 @interface DONavigationController ()
 @property(nonatomic) BOOL securityPassed;
 @property(nonatomic) BOOL noticePresented;
+- (void)checkVersionAndNoticeOnce;
+- (void)presentVersionOrNotice:(NSDictionary *)version notices:(NSArray *)notices;
 @end
 
 @implementation DONavigationController
@@ -594,6 +597,81 @@ static const SKSecurityCheck kSKSecurityChecks[] = {
     [self setViewControllers:@[scan] animated:NO];
     [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(refreshRoute)
         name:UIApplicationDidBecomeActiveNotification object:nil];
+    [self checkVersionAndNoticeOnce];
+}
+
+// Version + announcement probe.  Both are public metadata endpoints, fetched
+// once per launch; a forced update takes precedence over the notice dialog.
+- (void)checkVersionAndNoticeOnce {
+    static BOOL checked = NO;
+    if (checked) return;
+    checked = YES;
+    __weak typeof(self) weakSelf = self;
+    [SDAuthClient.sharedClient fetchVersionAndNoticeWithCompletion:
+        ^(NSDictionary *version, NSArray *notices, NSString *error) {
+        DONavigationController *self = weakSelf;
+        if (!self) return;
+        [self presentVersionOrNotice:version notices:notices];
+    }];
+}
+
+- (void)presentVersionOrNotice:(NSDictionary *)version notices:(NSArray *)notices {
+    if (self.noticePresented) return;
+    if ([version isKindOfClass:NSDictionary.class] && version.count > 0) {
+        const BOOL upToDate = [version[@"up_to_date"] boolValue];
+        const BOOL forced = [version[@"force_update"] boolValue];
+        if (!upToDate || forced) {
+            self.noticePresented = YES;
+            NSString *notes = [version[@"notes"] isKindOfClass:NSString.class]
+                ? version[@"notes"] : @"";
+            NSNumber *latestBuild = [version[@"build"] isKindOfClass:NSNumber.class]
+                ? version[@"build"] : nil;
+            NSString *title = forced ? @"需要更新" : @"发现新版本";
+            NSString *message = latestBuild
+                ? [NSString stringWithFormat:@"最新 build %@\n%@", latestBuild, notes]
+                : notes;
+            UIAlertController *alert = [UIAlertController
+                alertControllerWithTitle:title message:message
+                          preferredStyle:UIAlertControllerStyleAlert];
+            if (!forced) {
+                [alert addAction:[UIAlertAction actionWithTitle:@"稍后"
+                                                          style:UIAlertActionStyleCancel
+                                                        handler:nil]];
+            }
+            __weak typeof(self) weakSelf = self;
+            [alert addAction:[UIAlertAction actionWithTitle:@"立即更新"
+                                                      style:UIAlertActionStyleDefault
+                                                    handler:^(__unused UIAlertAction *action) {
+                DONavigationController *self = weakSelf;
+                if (!self) return;
+                NSString *urlText = [version[@"url"] isKindOfClass:NSString.class]
+                    ? version[@"url"] : nil;
+                NSURL *url = urlText.length ? [NSURL URLWithString:urlText] : nil;
+                if (url) {
+                    [[UIApplication sharedApplication] openURL:url
+                                                       options:@{}
+                                             completionHandler:nil];
+                }
+            }]];
+            [self.topViewController presentViewController:alert animated:YES completion:nil];
+            return;
+        }
+    }
+    if (notices.count == 0) return;
+    NSDictionary *first = notices.firstObject;
+    if (![first isKindOfClass:NSDictionary.class]) return;
+    self.noticePresented = YES;
+    NSString *title = [first[@"title"] isKindOfClass:NSString.class]
+        ? first[@"title"] : @"公告";
+    NSString *content = [first[@"content"] isKindOfClass:NSString.class]
+        ? first[@"content"] : @"";
+    UIAlertController *alert = [UIAlertController
+        alertControllerWithTitle:title message:content
+                  preferredStyle:UIAlertControllerStyleAlert];
+    [alert addAction:[UIAlertAction actionWithTitle:@"知道了"
+                                              style:UIAlertActionStyleDefault
+                                            handler:nil]];
+    [self.topViewController presentViewController:alert animated:YES completion:nil];
 }
 - (void)refreshRoute {
     if (!self.securityPassed) return;

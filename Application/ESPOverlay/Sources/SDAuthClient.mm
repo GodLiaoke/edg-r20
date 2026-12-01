@@ -1304,6 +1304,58 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
     return atomic_load_explicit(&gOffsetsApplied, memory_order_acquire);
 }
 
+// Public metadata probes.  These endpoints carry no secret, so the signed
+// envelope is only unwrapped far enough to read payload.ok/data.
+- (void)fetchVersionAndNoticeWithCompletion:(void (^)(NSDictionary *,
+                                                      NSArray *,
+                                                      NSString *))completion {
+    NSString *base = kAuthOrigin;
+    NSString *versionPath = [NSString stringWithFormat:
+        @"/v1/version?app_id=%@&build=%@", kAuthAppID, kAuthBuild];
+    NSString *noticePath = [NSString stringWithFormat:
+        @"/v1/notice?app_id=%@", kAuthAppID];
+    NSURLSession *session = self.session ?: NSURLSession.sharedSession;
+    dispatch_group_t group = dispatch_group_create();
+    __block NSDictionary *versionData = nil;
+    __block NSArray *noticeItems = nil;
+    __block NSString *firstError = nil;
+
+    void (^probe)(NSString *, void (^)(NSDictionary *)) =
+    ^(NSString *path, void (^consume)(NSDictionary *)) {
+        NSURL *url = [NSURL URLWithString:[base stringByAppendingString:path]];
+        if (!url) { firstError = firstError ?: @"授权端点不可用"; return; }
+        dispatch_group_enter(group);
+        NSURLSessionDataTask *task = [session dataTaskWithURL:url
+            completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
+            if (data.length > 0) {
+                id envelope = [NSJSONSerialization JSONObjectWithData:data options:0 error:nil];
+                if ([envelope isKindOfClass:NSDictionary.class]) {
+                    id payload = envelope[@"payload"];
+                    if ([payload isKindOfClass:NSDictionary.class] &&
+                        [payload[@"ok"] boolValue]) {
+                        id body = payload[@"data"];
+                        if ([body isKindOfClass:NSDictionary.class]) consume(body);
+                    }
+                }
+            } else if (!firstError) {
+                firstError = error.localizedDescription ?: @"网络不可用";
+            }
+            dispatch_group_leave(group);
+        }];
+        [task resume];
+    };
+
+    probe(versionPath, ^(NSDictionary *body) { versionData = body; });
+    probe(noticePath, ^(NSDictionary *body) {
+        id items = body[@"items"];
+        if ([items isKindOfClass:NSArray.class]) noticeItems = items;
+    });
+
+    dispatch_group_notify(group, dispatch_get_main_queue(), ^{
+        if (completion) completion(versionData, noticeItems, firstError);
+    });
+}
+
 @end
 
 BOOL SDAuthAuthorizeHUDFromEnvironmentBlocking(void) {
