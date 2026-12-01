@@ -75,12 +75,16 @@ static NSString *SKNoticeButtonTitle(void) {
 }
 
 static BOOL SKCheckBundleIdentity(void) {
+    // Must match the packaged EDGRuntime bundle: com.edg.dfm / EDGRuntime with
+    // the EDGBuild marker written by Tools/package_linux.py.  These previously
+    // still referenced the upstream Sakura identity, so this check could never
+    // pass on a real build.
     NSDictionary *info = NSBundle.mainBundle.infoDictionary;
-    return [NSBundle.mainBundle.bundleIdentifier isEqualToString:@"com.sakura.runtime.client"] &&
-        [info[@"CFBundleExecutable"] isEqualToString:@"SakuraRuntime"] &&
+    return [NSBundle.mainBundle.bundleIdentifier isEqualToString:@"com.edg.dfm"] &&
+        [info[@"CFBundleExecutable"] isEqualToString:@"EDGRuntime"] &&
         [info[@"CFBundleShortVersionString"] isEqualToString:@"3.3.16"] &&
         [info[@"CFBundleVersion"] isEqualToString:@"346"] &&
-        [info[@"SakuraBuild"] isEqualToString:@"sakura-hanabi-roothide-r20-transport"];
+        [info[@"EDGBuild"] isEqualToString:@"edg-roothide-r20-linux-cross"];
 }
 
 static NSString *SKSHA256(NSString *path) {
@@ -582,31 +586,14 @@ static const SKSecurityCheck kSKSecurityChecks[] = {
         initWithCompletion:^(BOOL passed) {
             DONavigationController *self = weakSelf;
             if (!self || !passed) return;
-            [self showMandatoryNotice];
+            // 启动公告弹窗已整体移除：安全页通过后直接进入路由判断，
+            // 不再插入任何作者/品牌提示。
+            self.securityPassed = YES;
+            [self refreshRoute];
         }];
     [self setViewControllers:@[scan] animated:NO];
     [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(refreshRoute)
         name:UIApplicationDidBecomeActiveNotification object:nil];
-}
-- (void)showMandatoryNotice {
-    if (self.noticePresented) return;
-    self.noticePresented = YES;
-    UIAlertController *notice = [UIAlertController
-        alertControllerWithTitle:SKNoticeTitle()
-                         message:SKNoticeMessage()
-                  preferredStyle:UIAlertControllerStyleAlert];
-    notice.modalInPresentation = YES;
-    __weak typeof(self) weakSelf = self;
-    [notice addAction:[UIAlertAction
-        actionWithTitle:SKNoticeButtonTitle()
-                  style:UIAlertActionStyleDefault
-                handler:^(__unused UIAlertAction *action) {
-                    DONavigationController *self = weakSelf;
-                    if (!self) return;
-                    self.securityPassed = YES;
-                    [self refreshRoute];
-                }]];
-    [self.topViewController presentViewController:notice animated:YES completion:nil];
 }
 - (void)refreshRoute {
     if (!self.securityPassed) return;
