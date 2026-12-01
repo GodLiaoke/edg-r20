@@ -411,7 +411,7 @@ inline const char *PoseName(PoseSource source) {
     }
 }
 struct Bone { uint32_t name = 0, number = 0; int32_t parent = -1; uint32_t pad = 0; };
-static_assert(sizeof(Bone) == DFMOffsets::FBoneNode::Stride);
+static_assert(sizeof(Bone) == DFMOffsets::FBoneNode::Stride_C);
 struct Pose { std::vector<Transform> bones; std::vector<Bone> tree; PoseSource source = PoseSource::None; };
 
 inline Transform Compose(const Transform &parent, const Transform &child) {

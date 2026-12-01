@@ -849,11 +849,11 @@ struct TransformBlock {
     float scaleZ;        // 0x24 FVector.Z
     uint8_t pad[0x8];    // 0x28..0x2F
 };
-static_assert(sizeof(TransformBlock) == DFMOffsets::FTransform::Size, "FTransform layout must match dump");
-static_assert(offsetof(FMinimalViewInfo, Location) == DFMOffsets::FMinimalViewInfo::Location);
-static_assert(offsetof(FMinimalViewInfo, LocationEncHandler) == DFMOffsets::FEncVector::EncHandler);
-static_assert(offsetof(FMinimalViewInfo, Rotation) == DFMOffsets::FMinimalViewInfo::Rotation);
-static_assert(offsetof(FMinimalViewInfo, FOV) == DFMOffsets::FMinimalViewInfo::FOV);
+static_assert(sizeof(TransformBlock) == DFMOffsets::FTransform::Size_C, "FTransform layout must match dump");
+static_assert(offsetof(FMinimalViewInfo, Location) == DFMOffsets::FMinimalViewInfo::Location_C);
+static_assert(offsetof(FMinimalViewInfo, LocationEncHandler) == DFMOffsets::FEncVector::EncHandler_C);
+static_assert(offsetof(FMinimalViewInfo, Rotation) == DFMOffsets::FMinimalViewInfo::Rotation_C);
+static_assert(offsetof(FMinimalViewInfo, FOV) == DFMOffsets::FMinimalViewInfo::FOV_C);
 struct DetailFrameStats {
     int names=0, heroes=0, weapons=0, armor=0, equipmentRows=0, armorRows=0;
     int skeletons=0, poses=0, segments=0, nativeWorld=0;
@@ -908,9 +908,9 @@ struct BoneInfoRecord {
     int32_t parentIndex;
     uint32_t pad1;
 };
-static_assert(sizeof(BoneInfoRecord)==DFMOffsets::FBoneNode::Stride);
-static_assert(offsetof(BoneInfoRecord,nameId)==DFMOffsets::FBoneNode::Name);
-static_assert(offsetof(BoneInfoRecord,parentIndex)==DFMOffsets::FBoneNode::ParentIndex);
+static_assert(sizeof(BoneInfoRecord)==DFMOffsets::FBoneNode::Stride_C);
+static_assert(offsetof(BoneInfoRecord,nameId)==DFMOffsets::FBoneNode::Name_C);
+static_assert(offsetof(BoneInfoRecord,parentIndex)==DFMOffsets::FBoneNode::ParentIndex_C);
 
 struct BoneLayout {
     uint64_t skeletalMesh = 0;

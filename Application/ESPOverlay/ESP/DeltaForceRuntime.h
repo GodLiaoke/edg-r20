@@ -13,7 +13,7 @@ struct Array { uint64_t data = 0; int32_t count = 0, capacity = 0; };
 struct Vec { float x=0, y=0, z=0; };
 struct Quat { float x=0, y=0, z=0, w=1; };
 struct Transform { Quat q; Vec t; Vec s{1,1,1}; uint8_t pad[8]{}; };
-static_assert(sizeof(Transform)==DFMOffsets::FTransform::Size);
+static_assert(sizeof(Transform)==DFMOffsets::FTransform::Size_C);
 static_assert(sizeof(Array)==16);
 inline bool Finite(Vec v) { return std::isfinite(v.x)&&std::isfinite(v.y)&&std::isfinite(v.z); }
 inline bool Plain(uint32_t handler) { return ((handler >> (DFMOffsets::FEncHandler::bEncrypted*8)) & 255)==0; }
@@ -33,7 +33,7 @@ template<class Read> bool WorldValid(Read &read, uint64_t world, WorldTrace *tra
 template<class Read> uint64_t World(Read &read, uint64_t base, WorldTrace *trace=nullptr) {
     uint64_t engine=0,viewport=0,world=0;
     if(trace)*trace={};
-    if constexpr (DFMOffsets::Global::GWorld != 0) {
+    if (DFMOffsets::Global::GWorld != 0) {
         const bool loaded=Ptr(read,base+DFMOffsets::Global::GWorld,world);
         if(trace)trace->global=world;
         if (loaded && WorldValid(read,world,trace)) return world;
@@ -114,8 +114,8 @@ template<class Read> bool WorldTransform(Read &read,uint64_t component,Transform
         seen[count]=component;
         struct Local { Vec t;uint32_t handler;Vec rotation;Vec scale; } local{};
         static_assert(sizeof(Local)==40);
-        static_assert(offsetof(Local, rotation) == DFMOffsets::USceneComponent::RelativeRotation - DFMOffsets::USceneComponent::RelativeLocation);
-        static_assert(offsetof(Local, scale) == DFMOffsets::USceneComponent::RelativeScale3D - DFMOffsets::USceneComponent::RelativeLocation);
+        static_assert(offsetof(Local, rotation) == DFMOffsets::USceneComponent::RelativeRotation_C - DFMOffsets::USceneComponent::RelativeLocation_C);
+        static_assert(offsetof(Local, scale) == DFMOffsets::USceneComponent::RelativeScale3D_C - DFMOffsets::USceneComponent::RelativeLocation_C);
         if(!read(component+DFMOffsets::USceneComponent::RelativeLocation,&local,sizeof(local)) ||
             !Plain(local.handler)||!Finite(local.t)||!Finite(local.rotation)||!Finite(local.scale))return false;
         if(std::fabs(local.t.x)>1.e8f||std::fabs(local.t.y)>1.e8f||std::fabs(local.t.z)>1.e8f)return false;

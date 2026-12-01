@@ -6,368 +6,382 @@
 namespace DFMOffsets {
 inline constexpr char DumpSHA256[] = "2eeae3049de93c313ed187b3a03c60112e88575a06e67e2fe5ef8b7f35df6473";
 namespace Global {
-    constexpr uint64_t GWorld = 0x178b44e0;
-    constexpr uint64_t FNamePool = 0x173776c0;
-    constexpr uint64_t UObjectArray = 0x177a17b8;
-    constexpr uint64_t ObjObjects = 0x177a17c8;
-    constexpr uint64_t PersistentLevel = 0xf8;
-    constexpr uint64_t GameInstanceRoot = 0x190;
-    constexpr uint64_t LocalPlayers = 0x38;
-    constexpr uint64_t LocalPlayerController = 0x30;
-    constexpr uint64_t PlayerCameraManager = 0x408;
-    constexpr uint64_t AcknowledgedPawn = 0x3f0;
-    constexpr uint64_t GEngine = 0x178b1c98;
-    constexpr uint64_t ProcessEvent = 0x8f872ec;
+    constexpr uint64_t GWorld_C = 0x178b44e0;
+    inline uint64_t GWorld = GWorld_C;
+    inline uint64_t FNamePool = 0x173776c0;
+    inline uint64_t UObjectArray = 0x177a17b8;
+    inline uint64_t ObjObjects = 0x177a17c8;
+    inline uint64_t PersistentLevel = 0xf8;
+    inline uint64_t GameInstanceRoot = 0x190;
+    inline uint64_t LocalPlayers = 0x38;
+    inline uint64_t LocalPlayerController = 0x30;
+    inline uint64_t PlayerCameraManager = 0x408;
+    inline uint64_t AcknowledgedPawn = 0x3f0;
+    inline uint64_t GEngine = 0x178b1c98;
+    inline uint64_t ProcessEvent = 0x8f872ec;
 }
 namespace NativeAim {
-    constexpr uint64_t Root0 = 0x1788;
-    constexpr uint64_t Root1 = 0x15d8;
-    constexpr uint64_t Root2 = 0x540;
-    constexpr uint64_t FireAimAssistor = 0xb0;
-    constexpr uint64_t VTable = 0x0;
-    constexpr uint64_t Fov = 0x70;
-    constexpr uint64_t AimParams = 0x2d0;
+    inline uint64_t Root0 = 0x1788;
+    inline uint64_t Root1 = 0x15d8;
+    inline uint64_t Root2 = 0x540;
+    inline uint64_t FireAimAssistor = 0xb0;
+    inline uint64_t VTable = 0x0;
+    inline uint64_t Fov = 0x70;
+    inline uint64_t AimParams = 0x2d0;
 }
 namespace FNamePool {
-    constexpr uint64_t BlocksBit = 0x12;
-    constexpr uint64_t BlocksOff = 0xc8;
-    constexpr uint64_t Stride = 0x2;
+    inline uint64_t BlocksBit = 0x12;
+    inline uint64_t BlocksOff = 0xc8;
+    inline uint64_t Stride = 0x2;
 }
 namespace FNamePoolEntry {
-    constexpr uint64_t Header = 0x0;
+    inline uint64_t Header = 0x0;
 }
 namespace UObject {
-    constexpr uint64_t ClassPrivate = 0x8;
-    constexpr uint64_t OuterPrivate = 0x10;
-    constexpr uint64_t NamePrivate = 0x1c;
-    constexpr uint64_t InternalIndex = 0x24;
-    constexpr uint64_t ObjectFlags = 0x18;
+    constexpr uint64_t ClassPrivate_C = 0x8;
+    inline uint64_t ClassPrivate = ClassPrivate_C;
+    constexpr uint64_t OuterPrivate_C = 0x10;
+    inline uint64_t OuterPrivate = OuterPrivate_C;
+    inline uint64_t NamePrivate = 0x1c;
+    inline uint64_t InternalIndex = 0x24;
+    inline uint64_t ObjectFlags = 0x18;
 }
 namespace UObjectIndex {
-    constexpr uint64_t GPWeaponBulletBaseClass = 0x51d;
-    constexpr uint64_t GPWeaponBulletProjectileClass = 0x521;
-    constexpr uint64_t GPWeaponBulletPhysicsSimulateClass = 0x522;
-    constexpr uint64_t WeaponBulletPhysicsSimulateClass = 0xa54;
-    constexpr uint64_t WeaponPhysicsBulletRealBPClass = 0x14c2d;
-    constexpr uint64_t WeaponPhysicsBulletReal3PBPClass = 0x14c3a;
-    constexpr uint64_t InteractorBaseClass = 0x17c0;
-    constexpr uint64_t InteractorSingleItemContainerClass = 0x1a86;
-    constexpr uint64_t InventoryPickupContainerClass = 0x1b91;
-    constexpr uint64_t InventoryPickupDeadBodyClass = 0x1b92;
-    constexpr uint64_t InventoryPickupDeadBodyQuestClass = 0x1b93;
-    constexpr uint64_t InventoryPickupOpenBoxClass = 0x1b95;
-    constexpr uint64_t InventoryPickupDeadBodySpecialEffectClass = 0x1d37;
-    constexpr uint64_t InventoryPickupJailBreakDeadBodyClass = 0x1d3b;
+    inline uint64_t GPWeaponBulletBaseClass = 0x51d;
+    inline uint64_t GPWeaponBulletProjectileClass = 0x521;
+    inline uint64_t GPWeaponBulletPhysicsSimulateClass = 0x522;
+    inline uint64_t WeaponBulletPhysicsSimulateClass = 0xa54;
+    inline uint64_t WeaponPhysicsBulletRealBPClass = 0x14c2d;
+    inline uint64_t WeaponPhysicsBulletReal3PBPClass = 0x14c3a;
+    inline uint64_t InteractorBaseClass = 0x17c0;
+    inline uint64_t InteractorSingleItemContainerClass = 0x1a86;
+    inline uint64_t InventoryPickupContainerClass = 0x1b91;
+    inline uint64_t InventoryPickupDeadBodyClass = 0x1b92;
+    inline uint64_t InventoryPickupDeadBodyQuestClass = 0x1b93;
+    inline uint64_t InventoryPickupOpenBoxClass = 0x1b95;
+    inline uint64_t InventoryPickupDeadBodySpecialEffectClass = 0x1d37;
+    inline uint64_t InventoryPickupJailBreakDeadBodyClass = 0x1d3b;
 }
 namespace TUObjectArray {
-    constexpr uint64_t Objects = 0x10;
-    constexpr uint64_t NumElements = 0x4;
-    constexpr uint64_t NumElementsPerChunk = 0x10000;
+    inline uint64_t Objects = 0x10;
+    inline uint64_t NumElements = 0x4;
+    inline uint64_t NumElementsPerChunk = 0x10000;
 }
 namespace FUObjectItem {
-    constexpr uint64_t Object = 0x0;
-    constexpr uint64_t Size = 0x18;
+    inline uint64_t Object = 0x0;
+    inline uint64_t Size = 0x18;
 }
 namespace UStruct {
-    constexpr uint64_t SuperStruct = 0x40;
+    inline uint64_t SuperStruct = 0x40;
 }
 namespace UWorld {
-    constexpr uint64_t NetDriver = 0x30;
-    constexpr uint64_t GameState = 0x140;
-    constexpr uint64_t Levels = 0x158;
-    constexpr uint64_t PersistentLevel = 0xf8;
-    constexpr uint64_t OwningGameInstance = 0x190;
+    inline uint64_t NetDriver = 0x30;
+    inline uint64_t GameState = 0x140;
+    inline uint64_t Levels = 0x158;
+    inline uint64_t PersistentLevel = 0xf8;
+    inline uint64_t OwningGameInstance = 0x190;
 }
 namespace ULevel {
-    constexpr uint64_t ActorCluster = 0xc8;
-    constexpr uint64_t OwningWorld = 0xa8;
-    constexpr uint64_t NativeActorSearchBegin = 0x28;
+    inline uint64_t ActorCluster = 0xc8;
+    inline uint64_t OwningWorld = 0xa8;
+    inline uint64_t NativeActorSearchBegin = 0x28;
 }
 namespace ULevelActorContainer {
-    constexpr uint64_t Actors = 0x28;
-    constexpr uint64_t ActorsCount = 0x30;
+    inline uint64_t Actors = 0x28;
+    inline uint64_t ActorsCount = 0x30;
 }
 namespace UNetDriver {
-    constexpr uint64_t ServerConnection = 0x98;
+    inline uint64_t ServerConnection = 0x98;
 }
 namespace UNetConnection {
-    constexpr uint64_t PlayerController = 0x30;
+    inline uint64_t PlayerController = 0x30;
 }
 namespace AActor {
-    constexpr uint64_t Owner = 0x120;
-    constexpr uint64_t Instigator = 0x168;
-    constexpr uint64_t RootComponent = 0x180;
-    constexpr uint64_t InstanceComponents = 0x270;
-    constexpr uint64_t BlueprintCreatedComponents = 0x280;
+    inline uint64_t Owner = 0x120;
+    inline uint64_t Instigator = 0x168;
+    inline uint64_t RootComponent = 0x180;
+    inline uint64_t InstanceComponents = 0x270;
+    inline uint64_t BlueprintCreatedComponents = 0x280;
 }
 namespace APickupBase {
-    constexpr uint64_t InventoryGID = 0xfd8;
-    constexpr uint64_t LDMaxDrawDistance = 0xfec;
-    constexpr uint64_t InventoryIdName = 0xff0;
-    constexpr uint64_t InventoryType = 0xff8;
-    constexpr uint64_t StackCount = 0x1000;
-    constexpr uint64_t Durability = 0x1008;
-    constexpr uint64_t Priority = 0x1020;
+    inline uint64_t InventoryGID = 0xfd8;
+    inline uint64_t LDMaxDrawDistance = 0xfec;
+    inline uint64_t InventoryIdName = 0xff0;
+    inline uint64_t InventoryType = 0xff8;
+    inline uint64_t StackCount = 0x1000;
+    inline uint64_t Durability = 0x1008;
+    inline uint64_t Priority = 0x1020;
 }
 namespace AInventoryPickup {
-    constexpr uint64_t GunDescInfo = 0x10a0;
-    constexpr uint64_t ModularWeaponDesc = 0x11f0;
-    constexpr uint64_t AttachInfo = 0x1208;
-    constexpr uint64_t PickupItemInfo = 0x1240;
-    constexpr uint64_t ArchiveInfo = 0x1a40;
-    constexpr uint64_t ItemState = 0x1ca0;
-    constexpr uint64_t BigAreaName = 0x1cb0;
-    constexpr uint64_t ContainerSpace = 0x1ce0;
-    constexpr uint64_t bIsPickupContainer = 0x1db8;
-    constexpr uint64_t bIsSingleItem = 0x1db9;
-    constexpr uint64_t bIsWeaponModule = 0x1dba;
-    constexpr uint64_t bIsOnlySingleItem = 0x1dbb;
+    inline uint64_t GunDescInfo = 0x10a0;
+    inline uint64_t ModularWeaponDesc = 0x11f0;
+    inline uint64_t AttachInfo = 0x1208;
+    inline uint64_t PickupItemInfo = 0x1240;
+    inline uint64_t ArchiveInfo = 0x1a40;
+    inline uint64_t ItemState = 0x1ca0;
+    inline uint64_t BigAreaName = 0x1cb0;
+    inline uint64_t ContainerSpace = 0x1ce0;
+    inline uint64_t bIsPickupContainer = 0x1db8;
+    inline uint64_t bIsSingleItem = 0x1db9;
+    inline uint64_t bIsWeaponModule = 0x1dba;
+    inline uint64_t bIsOnlySingleItem = 0x1dbb;
 }
 namespace FPickupAttachActorInfo {
-    constexpr uint64_t AttachActor = 0x0;
-    constexpr uint64_t AttachComponent = 0x8;
-    constexpr uint64_t AttachSocketName = 0x10;
-    constexpr uint64_t RelativeLocation = 0x18;
+    inline uint64_t AttachActor = 0x0;
+    inline uint64_t AttachComponent = 0x8;
+    inline uint64_t AttachSocketName = 0x10;
+    inline uint64_t RelativeLocation = 0x18;
 }
 namespace FInventoryItemInfo {
-    constexpr uint64_t ItemID = 0x10;
-    constexpr uint64_t ItemGid = 0x28;
-    constexpr uint64_t ItemCount = 0x38;
-    constexpr uint64_t ItemDurability = 0x40;
-    constexpr uint64_t ArchiveInfo = 0x2e8;
-    constexpr uint64_t PokerTotalPrice = 0x6c8;
-    constexpr uint64_t Coins = 0x6d0;
+    inline uint64_t ItemID = 0x10;
+    inline uint64_t ItemGid = 0x28;
+    inline uint64_t ItemCount = 0x38;
+    inline uint64_t ItemDurability = 0x40;
+    inline uint64_t ArchiveInfo = 0x2e8;
+    inline uint64_t PokerTotalPrice = 0x6c8;
+    inline uint64_t Coins = 0x6d0;
 }
 namespace FItemArchiveInfo {
-    constexpr uint64_t EquipmentValue = 0x240;
+    inline uint64_t EquipmentValue = 0x240;
 }
 namespace FPointDropItem {
-    constexpr uint64_t Rarity = 0x1c;
-    constexpr uint64_t Price = 0x30;
-    constexpr uint64_t SellPrice = 0x34;
+    inline uint64_t Rarity = 0x1c;
+    inline uint64_t Price = 0x30;
+    inline uint64_t SellPrice = 0x34;
 }
 namespace FItemID {
-    constexpr uint64_t Category = 0x0;
-    constexpr uint64_t Sequence = 0x4;
+    inline uint64_t Category = 0x0;
+    inline uint64_t Sequence = 0x4;
 }
 namespace FDFMCommonItemRow {
-    constexpr uint64_t Quality = 0x68;
-    constexpr uint64_t RecyclePrice = 0xd8;
-    constexpr uint64_t InitialGuidePrice = 0xdc;
+    inline uint64_t Quality = 0x68;
+    inline uint64_t RecyclePrice = 0xd8;
+    inline uint64_t InitialGuidePrice = 0xdc;
 }
 namespace AInteractorBase {
-    constexpr uint64_t InteractorName = 0x808;
-    constexpr uint64_t CustomInteractorType = 0xb10;
-    constexpr uint64_t ContainerSpawnPoint = 0xd18;
-    constexpr uint64_t AirDropGenerator = 0xd20;
-    constexpr uint64_t bIsAmmoBox = 0xd30;
+    inline uint64_t InteractorName = 0x808;
+    inline uint64_t CustomInteractorType = 0xb10;
+    inline uint64_t ContainerSpawnPoint = 0xd18;
+    inline uint64_t AirDropGenerator = 0xd20;
+    inline uint64_t bIsAmmoBox = 0xd30;
 }
 namespace AInventoryPickupContainer {
-    constexpr uint64_t PickupBoxType = 0x1f10;
-    constexpr uint64_t ExtraRepInfo = 0x1f30;
-    constexpr uint64_t bClientSearchDone = 0x2068;
-    constexpr uint64_t LastLootingPlayer = 0x2168;
-    constexpr uint64_t SearchDonePlayers = 0x21e8;
-    constexpr uint64_t bIsEmpty = 0x2428;
+    inline uint64_t PickupBoxType = 0x1f10;
+    inline uint64_t ExtraRepInfo = 0x1f30;
+    inline uint64_t bClientSearchDone = 0x2068;
+    inline uint64_t LastLootingPlayer = 0x2168;
+    inline uint64_t SearchDonePlayers = 0x21e8;
+    inline uint64_t bIsEmpty = 0x2428;
 }
 namespace AInventoryPickupDeadBody {
-    constexpr uint64_t PlayerNameBuffer = 0x2638;
-    constexpr uint64_t PlayerName = 0x2648;
-    constexpr uint64_t bIsAI = 0x277a;
-    constexpr uint64_t bLooted = 0x2790;
+    inline uint64_t PlayerNameBuffer = 0x2638;
+    inline uint64_t PlayerName = 0x2648;
+    inline uint64_t bIsAI = 0x277a;
+    inline uint64_t bLooted = 0x2790;
 }
 namespace AInventoryPickupOpenBox {
-    constexpr uint64_t BoxId = 0x2488;
-    constexpr uint64_t BoxLevel = 0x248c;
-    constexpr uint64_t bIsOpened = 0x2492;
-    constexpr uint64_t bIsOpening = 0x2493;
-    constexpr uint64_t bHasOpened = 0x2494;
+    inline uint64_t BoxId = 0x2488;
+    inline uint64_t BoxLevel = 0x248c;
+    inline uint64_t bIsOpened = 0x2492;
+    inline uint64_t bIsOpening = 0x2493;
+    inline uint64_t bHasOpened = 0x2494;
 }
 namespace AInteractorSingleItemContainer {
-    constexpr uint64_t BoxId = 0x10c8;
-    constexpr uint64_t bFirstOpened = 0x10e8;
-    constexpr uint64_t SIContainerType = 0x1138;
-    constexpr uint64_t CachedOpenBox = 0x1180;
-    constexpr uint64_t bFinished = 0x11b0;
-    constexpr uint64_t bSafeBoxUnlocked = 0x11b1;
+    inline uint64_t BoxId = 0x10c8;
+    inline uint64_t bFirstOpened = 0x10e8;
+    inline uint64_t SIContainerType = 0x1138;
+    inline uint64_t CachedOpenBox = 0x1180;
+    inline uint64_t bFinished = 0x11b0;
+    inline uint64_t bSafeBoxUnlocked = 0x11b1;
 }
 namespace APawn {
-    constexpr uint64_t AIControllerClass = 0x388;
-    constexpr uint64_t PlayerState = 0x390;
-    constexpr uint64_t Controller = 0x3a8;
+    inline uint64_t AIControllerClass = 0x388;
+    inline uint64_t PlayerState = 0x390;
+    inline uint64_t Controller = 0x3a8;
 }
 namespace AController {
-    constexpr uint64_t PlayerState = 0x378;
-    constexpr uint64_t Pawn = 0x3a0;
-    constexpr uint64_t CHARACTER = 0x3b0;
+    inline uint64_t PlayerState = 0x378;
+    inline uint64_t Pawn = 0x3a0;
+    inline uint64_t CHARACTER = 0x3b0;
 }
 namespace ADFMAIController {
-    constexpr uint64_t DFMCharacter = 0x4f0;
-    constexpr uint64_t DFMAICharacter = 0x4f8;
+    inline uint64_t DFMCharacter = 0x4f0;
+    inline uint64_t DFMAICharacter = 0x4f8;
 }
 namespace APlayerState {
-    constexpr uint64_t PlayerName = 0x378;
-    constexpr uint64_t PlayerNamePrivate = 0x470;
-    constexpr uint64_t PawnPrivate = 0x3f8;
+    inline uint64_t PlayerName = 0x378;
+    inline uint64_t PlayerNamePrivate = 0x470;
+    inline uint64_t PawnPrivate = 0x3f8;
 }
 namespace APlayerController {
-    constexpr uint64_t ControlRotation = 0x3d8;
+    inline uint64_t ControlRotation = 0x3d8;
 }
 namespace APlayerCameraManager {
-    constexpr uint64_t CameraCachePrivate = 0x2d60;
-    constexpr uint64_t POV = 0x2d70;
+    inline uint64_t CameraCachePrivate = 0x2d60;
+    inline uint64_t POV = 0x2d70;
 }
 namespace FCameraCacheEntry {
-    constexpr uint64_t POV = 0x10;
+    inline uint64_t POV = 0x10;
 }
 namespace USceneComponent {
-    constexpr uint64_t RelativeLocation = 0x168;
-    constexpr uint64_t ComponentVelocity = 0x190;
-    constexpr uint64_t AttachParent = 0x108;
-    constexpr uint64_t AttachSocketName = 0x110;
-    constexpr uint64_t RelativeRotation = 0x178;
-    constexpr uint64_t RelativeScale3D = 0x184;
-    constexpr uint64_t FlagsByte = 0x19c;
+    constexpr uint64_t RelativeLocation_C = 0x168;
+    inline uint64_t RelativeLocation = RelativeLocation_C;
+    inline uint64_t ComponentVelocity = 0x190;
+    inline uint64_t AttachParent = 0x108;
+    inline uint64_t AttachSocketName = 0x110;
+    constexpr uint64_t RelativeRotation_C = 0x178;
+    inline uint64_t RelativeRotation = RelativeRotation_C;
+    constexpr uint64_t RelativeScale3D_C = 0x184;
+    inline uint64_t RelativeScale3D = RelativeScale3D_C;
+    inline uint64_t FlagsByte = 0x19c;
 }
 namespace USkinnedMeshComponent {
-    constexpr uint64_t SkeletalMesh = 0x718;
+    inline uint64_t SkeletalMesh = 0x718;
 }
 namespace USkeletalMeshComponent {
-    constexpr uint64_t CachedBoneSpaceTransforms = 0xa08;
-    constexpr uint64_t CachedComponentSpaceTransforms = 0xa18;
+    inline uint64_t CachedBoneSpaceTransforms = 0xa08;
+    inline uint64_t CachedComponentSpaceTransforms = 0xa18;
 }
 namespace USkeletalMesh {
-    constexpr uint64_t Skeleton = 0x60;
+    inline uint64_t Skeleton = 0x60;
 }
 namespace USkeleton {
-    constexpr uint64_t BoneTree = 0x38;
-    constexpr uint64_t RefLocalPoses = 0x48;
+    inline uint64_t BoneTree = 0x38;
+    inline uint64_t RefLocalPoses = 0x48;
 }
 namespace FBoneNode {
-    constexpr uint64_t Name = 0x0;
-    constexpr uint64_t ParentIndex = 0x8;
-    constexpr uint64_t Stride = 0x10;
+    constexpr uint64_t Name_C = 0x0;
+    inline uint64_t Name = Name_C;
+    constexpr uint64_t ParentIndex_C = 0x8;
+    inline uint64_t ParentIndex = ParentIndex_C;
+    constexpr uint64_t Stride_C = 0x10;
+    inline uint64_t Stride = Stride_C;
 }
 namespace UCharacterMovementComponent {
-    constexpr uint64_t MaxWalkSpeed = 0x1dc;
+    inline uint64_t MaxWalkSpeed = 0x1dc;
 }
 namespace AGPCharacterBase {
-    constexpr uint64_t LastIsDead = 0xe35;
-    constexpr uint64_t bIsAILab = 0xe5f;
-    constexpr uint64_t bIsPlayerAI = 0xe60;
-    constexpr uint64_t bIsPlayerAI_SOL = 0xe61;
-    constexpr uint64_t CapsuleRadius = 0xe64;
-    constexpr uint64_t CapsuleHalfHeight = 0xe68;
-    constexpr uint64_t HealthComp = 0x10b8;
-    constexpr uint64_t TeamComp = 0x10c0;
-    constexpr uint64_t Blackboard = 0x1020;
-    constexpr uint64_t CacheCurWeapon = 0x1788;
+    inline uint64_t LastIsDead = 0xe35;
+    inline uint64_t bIsAILab = 0xe5f;
+    inline uint64_t bIsPlayerAI = 0xe60;
+    inline uint64_t bIsPlayerAI_SOL = 0xe61;
+    inline uint64_t CapsuleRadius = 0xe64;
+    inline uint64_t CapsuleHalfHeight = 0xe68;
+    inline uint64_t HealthComp = 0x10b8;
+    inline uint64_t TeamComp = 0x10c0;
+    inline uint64_t Blackboard = 0x1020;
+    inline uint64_t CacheCurWeapon = 0x1788;
 }
 namespace AWeaponBase {
-    constexpr uint64_t GPWeaponDataComponentList = 0xac8;
-    constexpr uint64_t GPWeaponDataComponentMap = 0xae8;
-    constexpr uint64_t WeaponID = 0x838;
+    inline uint64_t GPWeaponDataComponentList = 0xac8;
+    inline uint64_t GPWeaponDataComponentMap = 0xae8;
+    inline uint64_t WeaponID = 0x838;
 }
 namespace UGPBlackboardComponent {
-    constexpr uint64_t IsAI = 0x2a1;
-    constexpr uint64_t bIsKnockedDown = 0x37a;
-    constexpr uint64_t bIsFiring = 0x63c;
-    constexpr uint64_t bIsLeftWeaponFiring = 0x63d;
-    constexpr uint64_t bPressFireButton = 0x657;
-    constexpr uint64_t bPressLeftFireButton = 0x658;
+    inline uint64_t IsAI = 0x2a1;
+    inline uint64_t bIsKnockedDown = 0x37a;
+    inline uint64_t bIsFiring = 0x63c;
+    inline uint64_t bIsLeftWeaponFiring = 0x63d;
+    inline uint64_t bPressFireButton = 0x657;
+    inline uint64_t bPressLeftFireButton = 0x658;
 }
 namespace UGPHealthDataComponent {
-    constexpr uint64_t HealthMAX = 0x258;
-    constexpr uint64_t HealthSet = 0x280;
+    inline uint64_t HealthMAX = 0x258;
+    inline uint64_t HealthSet = 0x280;
 }
 namespace UGPAttributeSetHealth {
-    constexpr uint64_t Health = 0x30;
-    constexpr uint64_t MaxHealth = 0x48;
-    constexpr uint64_t ArmorHealth = 0x68;
-    constexpr uint64_t MaxArmorHealth = 0x80;
-    constexpr uint64_t HelmetArmorHealth = 0x90;
-    constexpr uint64_t MaxHelmetArmorHealth = 0xa8;
+    inline uint64_t Health = 0x30;
+    inline uint64_t MaxHealth = 0x48;
+    inline uint64_t ArmorHealth = 0x68;
+    inline uint64_t MaxArmorHealth = 0x80;
+    inline uint64_t HelmetArmorHealth = 0x90;
+    inline uint64_t MaxHelmetArmorHealth = 0xa8;
 }
 namespace FGPGameplayAttributeData {
-    constexpr uint64_t BaseValue = 0x8;
-    constexpr uint64_t CurrentValue = 0xc;
+    inline uint64_t BaseValue = 0x8;
+    inline uint64_t CurrentValue = 0xc;
 }
 namespace UGPTeamComponent {
-    constexpr uint64_t TeamID = 0x108;
-    constexpr uint64_t CampId = 0x10c;
+    inline uint64_t TeamID = 0x108;
+    inline uint64_t CampId = 0x10c;
 }
 namespace AGPPlayerState {
-    constexpr uint64_t bIsPlayerAI = 0x510;
-    constexpr uint64_t bIsAILabAI = 0x511;
-    constexpr uint64_t TeamID = 0x658;
-    constexpr uint64_t Camp = 0x65c;
+    inline uint64_t bIsPlayerAI = 0x510;
+    inline uint64_t bIsAILabAI = 0x511;
+    inline uint64_t TeamID = 0x658;
+    inline uint64_t Camp = 0x65c;
 }
 namespace UEngine {
-    constexpr uint64_t GameViewport = 0x9a0;
+    inline uint64_t GameViewport = 0x9a0;
 }
 namespace UGameViewportClient {
-    constexpr uint64_t World = 0x70;
-    constexpr uint64_t GameInstance = 0x78;
+    inline uint64_t World = 0x70;
+    inline uint64_t GameInstance = 0x78;
 }
 namespace AGameStateBase {
-    constexpr uint64_t PlayerArray = 0x388;
+    inline uint64_t PlayerArray = 0x388;
 }
 namespace ADFMCharacter {
-    constexpr uint64_t CharacterEquipComponentCache = 0x24e0;
-    constexpr uint64_t DFMHealthDataComponent = 0x24e8;
-    constexpr uint64_t DefaultHeroID = 0x26c0;
-    constexpr uint64_t CharacterFashionComponent = 0x26a8;
+    inline uint64_t CharacterEquipComponentCache = 0x24e0;
+    inline uint64_t DFMHealthDataComponent = 0x24e8;
+    inline uint64_t DefaultHeroID = 0x26c0;
+    inline uint64_t CharacterFashionComponent = 0x26a8;
 }
 namespace ADFMPlayerState {
-    constexpr uint64_t HeroID = 0x9f0;
+    inline uint64_t HeroID = 0x9f0;
 }
 namespace FEncVector {
-    constexpr uint64_t EncHandler = 0xc;
-    constexpr uint64_t Size = 0x10;
+    constexpr uint64_t EncHandler_C = 0xc;
+    inline uint64_t EncHandler = EncHandler_C;
+    inline uint64_t Size = 0x10;
 }
 namespace FEncHandler {
-    constexpr uint64_t bEncrypted = 0x2;
+    inline uint64_t bEncrypted = 0x2;
 }
 namespace FEncTransform {
-    constexpr uint64_t EncHandler = 0x28;
-    constexpr uint64_t Size = 0x30;
+    inline uint64_t EncHandler = 0x28;
+    inline uint64_t Size = 0x30;
 }
 namespace UCharacterEquipComponent {
-    constexpr uint64_t EquipmentInfoArray = 0x1d8;
-    constexpr uint64_t EquipedArmorInfoArray = 0x1e8;
+    inline uint64_t EquipmentInfoArray = 0x1d8;
+    inline uint64_t EquipedArmorInfoArray = 0x1e8;
 }
 namespace FEquipmentInfo {
-    constexpr uint64_t ItemID = 0x0;
-    constexpr uint64_t Size = 0x30;
+    inline uint64_t ItemID = 0x0;
+    inline uint64_t Size = 0x30;
 }
 namespace FMinimalViewInfo {
-    constexpr uint64_t Location = 0x0;
-    constexpr uint64_t Rotation = 0x10;
-    constexpr uint64_t FOV = 0x1c;
+    constexpr uint64_t Location_C = 0x0;
+    inline uint64_t Location = Location_C;
+    constexpr uint64_t Rotation_C = 0x10;
+    inline uint64_t Rotation = Rotation_C;
+    constexpr uint64_t FOV_C = 0x1c;
+    inline uint64_t FOV = FOV_C;
 }
 namespace FTransform {
-    constexpr uint64_t Size = 0x30;
-    constexpr uint64_t Rotation = 0x0;
-    constexpr uint64_t translation = 0x10;
-    constexpr uint64_t Scale3D = 0x1c;
+    constexpr uint64_t Size_C = 0x30;
+    inline uint64_t Size = Size_C;
+    inline uint64_t Rotation = 0x0;
+    inline uint64_t translation = 0x10;
+    inline uint64_t Scale3D = 0x1c;
 }
 namespace ACharacter {
-    constexpr uint64_t Mesh = 0x3d0;
-    constexpr uint64_t CharacterMovement = 0x3d8;
-    constexpr uint64_t CapsuleComponent = 0x3e0;
-    constexpr uint64_t CrouchedEyeHeight = 0x47c;
+    inline uint64_t Mesh = 0x3d0;
+    inline uint64_t CharacterMovement = 0x3d8;
+    inline uint64_t CapsuleComponent = 0x3e0;
+    inline uint64_t CrouchedEyeHeight = 0x47c;
 }
 namespace FArmorInfo {
-    constexpr uint64_t ItemID = 0x8;
-    constexpr uint64_t ArmorHP = 0x18;
-    constexpr uint64_t MaxArmorHP = 0x1c;
-    constexpr uint64_t Durability = 0x20;
-    constexpr uint64_t MaxDurability = 0x24;
-    constexpr uint64_t SrcMaxDurability = 0x28;
-    constexpr uint64_t ArmorLevel = 0x80;
-    constexpr uint64_t Size = 0x88;
+    inline uint64_t ItemID = 0x8;
+    inline uint64_t ArmorHP = 0x18;
+    inline uint64_t MaxArmorHP = 0x1c;
+    inline uint64_t Durability = 0x20;
+    inline uint64_t MaxDurability = 0x24;
+    inline uint64_t SrcMaxDurability = 0x28;
+    inline uint64_t ArmorLevel = 0x80;
+    inline uint64_t Size = 0x88;
 }
 namespace UDFMCharacterFashionComponent {
-    constexpr uint64_t currentCharacterHeroID = 0x508;
+    inline uint64_t currentCharacterHeroID = 0x508;
 }
 } // namespace DFMOffsets
