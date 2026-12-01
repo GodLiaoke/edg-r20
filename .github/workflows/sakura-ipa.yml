@@ -99,6 +99,32 @@ jobs:
           xcodebuild -project Application/Dopamine.xcodeproj -list > Build-targets.txt || true
           cat Build-targets.txt
 
+      - name: Register license sources in the Dopamine target
+        run: |
+          set -eux
+          # ESPOverlay/Sources is enumerated explicitly in the pbxproj, so new
+          # files are not picked up automatically. The Linux builder adds them
+          # by hand; here the project is patched instead.
+          gem install xcodeproj --no-document --user-install || true
+          export GEM_HOME="$(ruby -e 'puts Gem.user_dir')"
+          export PATH="$GEM_HOME/bin:$PATH"
+          ruby - <<'RUBY'
+          require "xcodeproj"
+          project = Xcodeproj::Project.open("Application/Dopamine.xcodeproj")
+          target = project.targets.find { |t| t.name == "Dopamine" } or abort "no Dopamine target"
+          wanted = [
+            "Application/ESPOverlay/Sources/SDAuthClient.mm",
+            "Application/ESPOverlay/Sources/SDAuthProtectedCore.c",
+          ]
+          wanted.each do |rel|
+            next if target.source_build_phase.files_references.any? { |r| r.path.to_s.end_with?(File.basename(rel)) }
+            ref = project.new_file(File.expand_path(rel))
+            target.add_file_references([ref])
+            puts "added #{rel}"
+          end
+          project.save
+          RUBY
+
       - name: Build app
         run: |
           set -eux
