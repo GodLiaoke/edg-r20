@@ -131,8 +131,12 @@ class Builder:
 
     def base_flags(self, language: str) -> list[str]:
         flags = [
-            '-target', f'arm64-apple-ios{IOS_MIN}',
-            '-arch', 'arm64',
+            # arm64e is mandatory: libjailbreak writes kernel pointers through
+            # kptr_sign/pacia.  Built as plain arm64 the PAC instructions are
+            # simply not emitted, so the signed pointer degrades to an
+            # unauthenticated one and the kernel faults on it (pc=0).
+            '-target', f'arm64e-apple-ios{IOS_MIN}',
+            '-arch', 'arm64e',
             '-isysroot', str(self.sdk),
             '-miphoneos-version-min=' + IOS_MIN,
             '-Os', '-g0', '-DNDEBUG=1',
