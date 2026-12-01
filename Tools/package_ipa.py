@@ -87,7 +87,7 @@ with tempfile.TemporaryDirectory(prefix="sakura-r20-package-", dir=build_root) a
         assert archive.testzip() is None
         packed_info = plistlib.loads(archive.read("Payload/SakuraRuntime.app/Info.plist"))
         assert packed_info["CFBundleIdentifier"] == "com.edg.dfm"
-        assert archive.getinfo("Payload/EDGRuntime.app/EDGRuntime").file_size > 1_000_000
+        assert archive.getinfo("Payload/SakuraRuntime.app/EDGRuntime").file_size > 1_000_000
         blocked = [name for name in archive.namelist() if blocked_name.search(name)]
         if blocked:
             raise SystemExit("blocked transport names remain: " + ", ".join(blocked[:20]))
