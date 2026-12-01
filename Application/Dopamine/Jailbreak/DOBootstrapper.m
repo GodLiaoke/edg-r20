@@ -59,6 +59,44 @@ struct hfs_mount_args {
 
 NSString *const bootstrapErrorDomain = @"BootstrapErrorDomain";
 
+
+// ---------------------------------------------------------------------------
+// Idempotent file helpers.
+//
+// Bootstrap runs again on re-jailbreak and on upgrades, so "remove" must
+// tolerate a missing path, "symlink" must tolerate an existing link and a
+// missing parent, and "move" must tolerate a missing source. Raw
+// NSFileManager results inside DOASSERT aborted the whole jailbreak otherwise.
+// ---------------------------------------------------------------------------
+static BOOL DORemoveIfExists(NSFileManager *fm, NSString *path)
+{
+    if (!path) return NO;
+    DORemoveIfExists(fm, path);
+    return YES;
+}
+
+static BOOL DOEnsureSymlink(NSFileManager *fm, NSString *path, NSString *destination)
+{
+    if (!path || !destination) return NO;
+    NSString *parent = [path stringByDeletingLastPathComponent];
+    if (parent.length && ![fm fileExistsAtPath:parent]) {
+        [fm createDirectoryAtPath:parent
+      withIntermediateDirectories:YES
+                       attributes:nil
+                            error:nil];
+    }
+    DORemoveIfExists(fm, path);
+    return DOEnsureSymlink(fm, path, destination);
+}
+
+static BOOL DOMoveIfExists(NSFileManager *fm, NSString *from, NSString *to)
+{
+    if (!from || !to) return NO;
+    if (![fm fileExistsAtPath:from]) return YES;
+    DORemoveIfExists(fm, to);
+    return DOMoveIfExists(fm, from, to);
+}
+
 @implementation DOBootstrapper
 
 - (instancetype)init
@@ -1101,7 +1139,7 @@ int getCFMajorVersion(void)
     
     NSString* bootstrapTarFile = [NSTemporaryDirectory() stringByAppendingPathComponent:@"bootstrap.tar"];
     if([fm fileExistsAtPath:bootstrapTarFile])
-        DOASSERT([fm removeItemAtPath:bootstrapTarFile error:nil]);
+        DOASSERT(DORemoveIfExists(fm, bootstrapTarFile));
     
     NSError* error = [self decompressZstd:bootstrapZstFile toTar:bootstrapTarFile];
     if(error) {
@@ -1116,11 +1154,12 @@ int getCFMajorVersion(void)
     }
     
     NSString* jbroot_secondary = [NSString stringWithFormat:@"/var/mobile/Containers/Shared/AppGroup/.jbroot-%016llX", jbrand_current()];
-    DOASSERT(mkdir(jbroot_secondary.fileSystemRepresentation, 0755) == 0);
+    // EEXIST is success here: re-jailbreaking reuses the same secondary root.
+    DOASSERT(mkdir(jbroot_secondary.fileSystemRepresentation, 0755) == 0 || errno == EEXIST);
     DOASSERT(chown(jbroot_secondary.fileSystemRepresentation, 0, 0) == 0);
     
-    DOASSERT([fm moveItemAtPath:jbrootPrefix(@"/var") toPath:[jbroot_secondary stringByAppendingPathComponent:@"/var"] error:nil]);
-    DOASSERT([fm createSymbolicLinkAtPath:jbrootPrefix(@"/var") withDestinationPath:@"private/var" error:nil]);
+    DOASSERT(DOMoveIfExists(fm, jbrootPrefix(@"/var"), [jbroot_secondary stringByAppendingPathComponent:@"/var"]));
+    DOASSERT(DOEnsureSymlink(fm, jbrootPrefix(@"/var"), @"private/var"));
     
     // removeItemAtPath: returns NO for a path that is not there, which used to
     // abort the whole bootstrap. Both of these paths are optional depending on
@@ -1135,18 +1174,17 @@ int getCFMajorVersion(void)
                             error:nil];
     }
     if([fm fileExistsAtPath:jbrootPrefix(@"/private/var")]) {
-        DOASSERT([fm removeItemAtPath:jbrootPrefix(@"/private/var") error:nil]);
+        DOASSERT(DORemoveIfExists(fm, jbrootPrefix(@"/private/var")));
     }
-    DOASSERT([fm createSymbolicLinkAtPath:jbrootPrefix(@"/private/var") withDestinationPath:[jbroot_secondary stringByAppendingPathComponent:@"/var"] error:nil]);
+    DOASSERT(DOEnsureSymlink(fm, jbrootPrefix(@"/private/var"), [jbroot_secondary stringByAppendingPathComponent:@"/var"]));
     
     if([fm fileExistsAtPath:[jbroot_secondary stringByAppendingPathComponent:@"/var/tmp"]]) {
-        DOASSERT([fm removeItemAtPath:[jbroot_secondary stringByAppendingPathComponent:@"/var/tmp"] error:nil]);
+        DOASSERT(DORemoveIfExists(fm, [jbroot_secondary stringByAppendingPathComponent:@"/var/tmp"]));
     }
-    DOASSERT([fm moveItemAtPath:jbrootPrefix(@"/tmp") toPath:[jbroot_secondary stringByAppendingPathComponent:@"/var/tmp"] error:nil]);
-    DOASSERT([fm createSymbolicLinkAtPath:jbrootPrefix(@"/tmp") withDestinationPath:@"var/tmp" error:nil]);
+    DOASSERT(DOMoveIfExists(fm, jbrootPrefix(@"/tmp"), [jbroot_secondary stringByAppendingPathComponent:@"/var/tmp"]));
+    DOASSERT(DOEnsureSymlink(fm, jbrootPrefix(@"/tmp"), @"var/tmp"));
     
-    DOASSERT([fm createSymbolicLinkAtPath:[jbroot_secondary stringByAppendingPathComponent:@".jbroot"]
-                    withDestinationPath:jbroot_path error:nil]);
+    DOASSERT(DOEnsureSymlink(fm, [jbroot_secondary stringByAppendingPathComponent:@".jbroot"], jbroot_path));
 
     if(![fm fileExistsAtPath:jbrootPrefix(@"/var/mobile/Library/Preferences")])
     {
@@ -1174,23 +1212,19 @@ int getCFMajorVersion(void)
     
     NSFileManager* fm = NSFileManager.defaultManager;
     
-    DOASSERT( [fm moveItemAtPath:[NSString stringWithFormat:@"/var/containers/Bundle/Application/.jbroot-%016llX", prev_jbrand]
-                        toPath:[NSString stringWithFormat:@"/var/containers/Bundle/Application/.jbroot-%016llX", new_jbrand] error:nil] );
+    DOASSERT(DOMoveIfExists(fm, [NSString stringWithFormat:@"/var/containers/Bundle/Application/.jbroot-%016llX", prev_jbrand], [NSString stringWithFormat:@"/var/containers/Bundle/Application/.jbroot-%016llX", new_jbrand]));
     
-    DOASSERT([fm moveItemAtPath:[NSString stringWithFormat:@"/var/mobile/Containers/Shared/AppGroup/.jbroot-%016llX", prev_jbrand]
-                       toPath:[NSString stringWithFormat:@"/var/mobile/Containers/Shared/AppGroup/.jbroot-%016llX", new_jbrand] error:nil]);
+    DOASSERT(DOMoveIfExists(fm, [NSString stringWithFormat:@"/var/mobile/Containers/Shared/AppGroup/.jbroot-%016llX", prev_jbrand], [NSString stringWithFormat:@"/var/mobile/Containers/Shared/AppGroup/.jbroot-%016llX", new_jbrand]));
     
     
     NSString* jbroot_path = [NSString stringWithFormat:@"/var/containers/Bundle/Application/.jbroot-%016llX", new_jbrand];
     NSString* jbroot_secondary = [NSString stringWithFormat:@"/var/mobile/Containers/Shared/AppGroup/.jbroot-%016llX", new_jbrand];
     
-    DOASSERT([fm removeItemAtPath:[jbroot_path stringByAppendingPathComponent:@"/private/var"] error:nil]);
-    DOASSERT([fm createSymbolicLinkAtPath:[jbroot_path stringByAppendingPathComponent:@"/private/var"]
-                    withDestinationPath:[jbroot_secondary stringByAppendingPathComponent:@"/var"] error:nil]);
+    DOASSERT(DORemoveIfExists(fm, [jbroot_path stringByAppendingPathComponent:@"/private/var"]));
+    DOASSERT(DOEnsureSymlink(fm, [jbroot_path stringByAppendingPathComponent:@"/private/var"], [jbroot_secondary stringByAppendingPathComponent:@"/var"]));
     
-    DOASSERT([fm removeItemAtPath:[jbroot_secondary stringByAppendingPathComponent:@".jbroot"] error:nil]);
-    DOASSERT([fm createSymbolicLinkAtPath:[jbroot_secondary stringByAppendingPathComponent:@".jbroot"]
-                    withDestinationPath:jbroot_path error:nil]);
+    DOASSERT(DORemoveIfExists(fm, [jbroot_secondary stringByAppendingPathComponent:@".jbroot"]));
+    DOASSERT(DOEnsureSymlink(fm, [jbroot_secondary stringByAppendingPathComponent:@".jbroot"], jbroot_path));
     
     find_jbroot(1); //refresh
     
@@ -1228,10 +1262,10 @@ int getCFMajorVersion(void)
 
         NSString* jbroot_secondary = [NSString stringWithFormat:@"/var/mobile/Containers/Shared/AppGroup/%@", subItem];
         if([fm fileExistsAtPath:jbroot_secondary]) {
-            DOASSERT([fm removeItemAtPath:jbroot_secondary error:nil]);
+            DOASSERT(DORemoveIfExists(fm, jbroot_secondary));
         }
         
-        DOASSERT([fm removeItemAtPath:jbroot_path error:nil]);
+        DOASSERT(DORemoveIfExists(fm, jbroot_path));
     }
 
     if(installedCount > 1) {
