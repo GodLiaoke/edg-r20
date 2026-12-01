@@ -639,7 +639,7 @@ static BOOL OffsetsConstantTimeEqual(NSData *lhs, NSData *rhs) {
     return diff == 0;
 }
 
-static NSData *DecryptOffsetsEnvelope(NSDictionary *data) {
+static NSMutableData *DecryptOffsetsEnvelope(NSDictionary *data) {
     NSData *ek = OffsetsBase64(data[@"ek"]);
     NSData *iv = OffsetsBase64(data[@"iv"]);
     NSData *ct = OffsetsBase64(data[@"ct"]);
@@ -1269,7 +1269,7 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
         }
         NSDictionary *data = [claims[@"data"] isKindOfClass:NSDictionary.class]
             ? claims[@"data"] : nil;
-        NSData *plain = DecryptOffsetsEnvelope(data);
+        NSMutableData *plain = DecryptOffsetsEnvelope(data);
         if (!plain) {
             if (completion) completion(NO, 0, @"偏移表解密或校验失败");
             return;
