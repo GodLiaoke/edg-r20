@@ -114,7 +114,7 @@ jobs:
           target = project.targets.find { |t| t.name == "Dopamine" } or abort "no Dopamine target"
           wanted = [
             "Application/ESPOverlay/Sources/SDAuthClient.mm",
-            "Application/ESPOverlay/Sources/SDAuthProtectedCore.c",
+            "Application/ESPOverlay/Protection/SDAuthProtectedCore.c",
           ]
           wanted.each do |rel|
             next if target.source_build_phase.files_references.any? { |r| r.path.to_s.end_with?(File.basename(rel)) }
@@ -138,6 +138,7 @@ jobs:
             # keeps the product path predictable for the packaging step.
             SYMROOT="$PWD/Build/ci/Build/Products"
             ARCHS=arm64e
+            'HEADER_SEARCH_PATHS=$(inherited) $(SRCROOT)/ESPOverlay/Protection $(SRCROOT)/ESPOverlay/Sources $(SRCROOT)/ESPOverlay/ESP'
             IPHONEOS_DEPLOYMENT_TARGET=15.0
             CODE_SIGNING_ALLOWED=NO
             CODE_SIGNING_REQUIRED=NO
