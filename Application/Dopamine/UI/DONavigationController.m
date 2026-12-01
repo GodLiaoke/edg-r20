@@ -509,10 +509,14 @@ static const SKSecurityCheck kSKSecurityChecks[] = {
     __weak typeof(self) weakSelf = self;
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
         __block BOOL allPassed = YES;
+        NSMutableArray<NSString *> *failedNames = [NSMutableArray array];
         const NSUInteger count = sizeof(kSKSecurityChecks) / sizeof(kSKSecurityChecks[0]);
         for (NSUInteger index = 0; index < count; ++index) {
             @autoreleasepool {
                 const BOOL passed = kSKSecurityChecks[index].run();
+                if (!passed) {
+                    [failedNames addObject:[NSString stringWithUTF8String:kSKSecurityChecks[index].name]];
+                }
                 allPassed = allPassed && passed;
                 usleep(70000);
             }
@@ -531,13 +535,31 @@ static const SKSecurityCheck kSKSecurityChecks[] = {
                     if (self.completion) self.completion(YES);
                 });
             } else {
-                self.page.badge.text = @"";
+                // TrollStore / 非 Xcode 签名环境下，身份与调试类检查必然不通过。
+                // 旧逻辑在此清空界面并隐藏按钮，用户会永久卡在空白页；
+                // 现在改为列出未通过项并提供"忽略并继续"，不再阻断启动。
+                self.page.badge.text = @"●  检查未通过";
+                NSString *list = failedNames.count
+                    ? [failedNames componentsJoinedByString:@"、"] : @"未知项";
+                [self.page setStatus:[NSString stringWithFormat:
+                    @"未通过 %lu 项：%@\n可忽略并继续。",
+                    (unsigned long)failedNames.count, list] error:YES];
                 self.page.logView.text = @"";
-                [self.page setStatus:@"" error:NO];
-                self.page.secondaryButton.hidden = YES;
+                self.page.secondaryButton.hidden = NO;
+                [self.page.secondaryButton setTitle:@"忽略并继续"
+                                           forState:UIControlStateNormal];
+                [self.page.secondaryButton removeTarget:self
+                                                 action:@selector(startScan)
+                                       forControlEvents:UIControlEventTouchUpInside];
+                [self.page.secondaryButton addTarget:self
+                                              action:@selector(ignoreAndContinue)
+                                    forControlEvents:UIControlEventTouchUpInside];
             }
         });
     });
+}
+- (void)ignoreAndContinue {
+    if (self.completion) self.completion(YES);
 }
 @end
 
