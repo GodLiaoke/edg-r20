@@ -46,7 +46,9 @@ jobs:
       - name: Select Xcode
         uses: maxim-lobanov/setup-xcode@v1
         with:
-          xcode-version: '16.2'
+          # '16.2' is not present on every macos-latest image; let the action
+          # pick whatever Xcode the image actually ships.
+          xcode-version: 'latest'
 
       - name: Toolchain (Procursus ldid + GNU make)
         uses: dhinakg/procursus-action@main
