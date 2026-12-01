@@ -1383,7 +1383,7 @@ BOOL SDAuthAuthorizeHUDFromEnvironmentBlocking(void) {
         dispatch_time(DISPATCH_TIME_NOW, 18 * NSEC_PER_SEC));
     if (waitResult != 0 || !authorized) {
         atomic_store_explicit(&gHUDGateOpen, false, memory_order_release);
-        PublishRuntimeState("com.cb.esponly.runtime.auth-ready", 0);
+        PublishRuntimeState("com.df.runtime.node.auth-ready", 0);
         return NO;
     }
     return SDAuthHUDGateIsOpen();
@@ -1395,16 +1395,16 @@ BOOL SDAuthHUDGateIsOpen(void) {
 
 void SDAuthCloseHUDGate(void) {
     atomic_store_explicit(&gHUDGateOpen, false, memory_order_release);
-    PublishRuntimeState("com.cb.esponly.runtime.auth-ready", 0);
-    PublishRuntimeState("com.cb.esponly.runtime.ready", 0);
-    PublishRuntimeState("com.cb.esponly.runtime.ds-ready", 0);
-    PublishRuntimeState("com.cb.esponly.runtime.render-ready", 0);
-    PublishRuntimeState("com.cz.esp.runtime.visible-state", 0);
+    PublishRuntimeState("com.df.runtime.node.auth-ready", 0);
+    PublishRuntimeState("com.df.runtime.node.ready", 0);
+    PublishRuntimeState("com.df.runtime.node.ds-ready", 0);
+    PublishRuntimeState("com.df.runtime.node.render-ready", 0);
+    PublishRuntimeState("com.df.runtime.surface.visible-state", 0);
 }
 
 void SDAuthStartHUDHeartbeat(void) {
     if (!SDAuthHUDGateIsOpen() || gHUDHeartbeatTimer) return;
-    gHUDHeartbeatQueue = dispatch_queue_create("com.cb.esponly.auth.heartbeat",
+    gHUDHeartbeatQueue = dispatch_queue_create("com.df.runtime.auth.hb",
                                                DISPATCH_QUEUE_SERIAL);
     gHUDHeartbeatTimer = dispatch_source_create(DISPATCH_SOURCE_TYPE_TIMER,
                                                 0,

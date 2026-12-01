@@ -4,8 +4,8 @@
 #include <stdint.h>
 #include "Protection/ProtectedStrings.h"
 
-#define ESPFeatureSettingsDidChangeNotification SJZ_NSSTR("com.cz.esp.runtime.settings")
-#define ESPHumanDeathDidOccurNotification SJZ_NSSTR("com.cz.esp.runtime.human-death")
+#define ESPFeatureSettingsDidChangeNotification SJZ_NSSTR("com.df.runtime.surface.settings")
+#define ESPHumanDeathDidOccurNotification SJZ_NSSTR("com.df.runtime.surface.human-death")
 
 #ifdef __cplusplus
 extern "C" {

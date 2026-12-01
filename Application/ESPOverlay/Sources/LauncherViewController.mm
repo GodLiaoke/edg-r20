@@ -30,18 +30,18 @@ extern "C" int posix_spawnattr_set_persona_gid_np(const posix_spawnattr_t *,
 
 #include "ESP/ESPDiagnostics.h"
 #include "ESP/Kernel/DSMemory.h"
-static const char *kRuntimeBuildState = "com.cb.esponly.runtime.build";
-static const char *kRuntimePIDState = "com.cb.esponly.runtime.pid";
-static const char *kRuntimeReadyState = "com.cb.esponly.runtime.ready";
-static const char *kRuntimeDSReadyState = "com.cb.esponly.runtime.ds-ready";
-static const char *kRuntimeRenderReadyState = "com.cb.esponly.runtime.render-ready";
+static const char *kRuntimeBuildState = "com.df.runtime.node.build";
+static const char *kRuntimePIDState = "com.df.runtime.node.pid";
+static const char *kRuntimeReadyState = "com.df.runtime.node.ready";
+static const char *kRuntimeDSReadyState = "com.df.runtime.node.ds-ready";
+static const char *kRuntimeRenderReadyState = "com.df.runtime.node.render-ready";
 // A normal user stop only hides the already-hosted HUD.  kRuntimeStop remains
 // available for an unrecoverable startup/parent termination path and is never
 // used to implement the regular Start/Stop UI action.
-static const char *kRuntimeStop = "com.cb.esponly.runtime.stop";
-static const char *kHUDShow = "com.cz.esp.runtime.show";
-static const char *kHUDHide = "com.cz.esp.runtime.hide";
-static const char *kHUDVisibleState = "com.cz.esp.runtime.visible-state";
+static const char *kRuntimeStop = "com.df.runtime.node.stop";
+static const char *kHUDShow = "com.df.runtime.surface.show";
+static const char *kHUDHide = "com.df.runtime.surface.hide";
+static const char *kHUDVisibleState = "com.df.runtime.surface.visible-state";
 static const uint32_t kPersonaOverride = 1;
 static const NSInteger kRuntimeReadyPollLimit = 150;
 

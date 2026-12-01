@@ -15,11 +15,11 @@
 #include "../Kernel/DSMemory.h"
 #include "Protection/ProtectedStrings.h"
 
-#define HUD_SHOW_NOTIFY SJZ_CSTR("com.cz.esp.runtime.show")
-#define HUD_HIDE_NOTIFY SJZ_CSTR("com.cz.esp.runtime.hide")
-#define HUD_VISIBLE_STATE_NOTIFY SJZ_CSTR("com.cz.esp.runtime.visible-state")
-#define HUD_RUNTIME_READY_NOTIFY SJZ_CSTR("com.cb.esponly.runtime.ready")
-#define HUD_RENDER_READY_NOTIFY SJZ_CSTR("com.cb.esponly.runtime.render-ready")
+#define HUD_SHOW_NOTIFY SJZ_CSTR("com.df.runtime.surface.show")
+#define HUD_HIDE_NOTIFY SJZ_CSTR("com.df.runtime.surface.hide")
+#define HUD_VISIBLE_STATE_NOTIFY SJZ_CSTR("com.df.runtime.surface.visible-state")
+#define HUD_RUNTIME_READY_NOTIFY SJZ_CSTR("com.df.runtime.node.ready")
+#define HUD_RENDER_READY_NOTIFY SJZ_CSTR("com.df.runtime.node.render-ready")
 
 static void HUDSetState(const char *name, uint64_t state) {
     int token = 0;

@@ -145,6 +145,13 @@ void Controller::recordSeriousFailure() {
 bool Controller::tick(Memory &memory, uint64_t rootObject,
                       uint64_t generation, const Config &config) {
     if (generation_ != generation) {
+        // Never drop an outstanding modification: a generation change (match
+        // restart / pawn swap) previously reset the tracking state first, which
+        // silently abandoned the original Fov/AimParams inside the old object -
+        // exactly the residue an anti-cheat looks for.
+        if (hasOriginal_ && lastAssistor_ != 0) {
+            (void)restoreOriginal(memory, lastAssistor_);
+        }
         reset();
         generation_ = generation;
     }
@@ -304,7 +311,9 @@ bool Controller::tick(Memory &memory, uint64_t rootObject,
     }
 
     consecutiveFailures_ = 0;
-    cooldown_ = 10;
+    // Jittered re-arm interval (8..14 frames) instead of a fixed cadence: a
+    // perfectly periodic write pattern is trivial to fingerprint.
+    cooldown_ = 8u + (frameCounter_ % 7u);
     runtimeState_ = RuntimeState::Active;
     return true;
 }

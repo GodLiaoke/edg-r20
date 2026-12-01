@@ -20,17 +20,17 @@
 #include "ESP/ESPDiagnostics.h"
 #include "ESP/DeltaForceOffsets.h"
 
-static const char *kRuntimeBuildState = "com.cb.esponly.runtime.build";
-static const char *kRuntimePIDState = "com.cb.esponly.runtime.pid";
-static const char *kRuntimeReadyState = "com.cb.esponly.runtime.ready";
-static const char *kRuntimeDSReadyState = "com.cb.esponly.runtime.ds-ready";
-static const char *kRuntimeRenderReadyState = "com.cb.esponly.runtime.render-ready";
+static const char *kRuntimeBuildState = "com.df.runtime.node.build";
+static const char *kRuntimePIDState = "com.df.runtime.node.pid";
+static const char *kRuntimeReadyState = "com.df.runtime.node.ready";
+static const char *kRuntimeDSReadyState = "com.df.runtime.node.ds-ready";
+static const char *kRuntimeRenderReadyState = "com.df.runtime.node.render-ready";
 // kRuntimeStop is a terminal emergency/parent-exit signal only.  Normal HUD
 // lifecycle is deliberately window visibility based, matching the original
 // DS System process: hide/show never tears down the DS/KFD backend.
-static const char *kRuntimeStop = "com.cb.esponly.runtime.stop";
-static const char *kHUDShow = "com.cz.esp.runtime.show";
-static const char *kHUDVisibleState = "com.cz.esp.runtime.visible-state";
+static const char *kRuntimeStop = "com.df.runtime.node.stop";
+static const char *kHUDShow = "com.df.runtime.surface.show";
+static const char *kHUDVisibleState = "com.df.runtime.surface.visible-state";
 
 struct RuntimeNotifyStateSlot {
     const char *name;

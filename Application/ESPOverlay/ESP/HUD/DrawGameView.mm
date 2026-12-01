@@ -35,7 +35,7 @@ static ImFont *gHanaBiDisplayFont = nullptr;
 #include <array>
 #include <vector>
 
-#define EspStatsNotification SJZ_NSSTR("com.cz.esp.runtime.stats")
+#define EspStatsNotification SJZ_NSSTR("com.df.runtime.surface.stats")
 
 void try_init(void);
 extern uintptr_t libbase;
@@ -66,10 +66,10 @@ static ImVec2 gHUDMenuSize(0.0f, 0.0f);
 static ImVec2 gHUDMenuLastDisplaySize(0.0f, 0.0f);
 static bool gHUDMenuPositionInitialized = false;
 
-static const char *kHUDRuntimeReadyState = "com.cb.esponly.runtime.ready";
-static const char *kHUDDSReadyState = "com.cb.esponly.runtime.ds-ready";
-static const char *kHUDRenderReadyState = "com.cb.esponly.runtime.render-ready";
-static const char *kHUDVisibleState = "com.cz.esp.runtime.visible-state";
+static const char *kHUDRuntimeReadyState = "com.df.runtime.node.ready";
+static const char *kHUDDSReadyState = "com.df.runtime.node.ds-ready";
+static const char *kHUDRenderReadyState = "com.df.runtime.node.render-ready";
+static const char *kHUDVisibleState = "com.df.runtime.surface.visible-state";
 
 static uint64_t HUDGetRuntimeState(const char *name) {
     int token = 0;

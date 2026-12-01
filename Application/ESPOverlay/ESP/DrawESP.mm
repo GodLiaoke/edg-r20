@@ -106,8 +106,8 @@ static bool gLegacyMasterSwitch = true;
 
 static float tDis = 0, tDistance = 0, markDistance,markDis;
 
-#define EspStatsNotification SJZ_NSSTR("com.cz.esp.runtime.stats")
-#define HudRenderHeartbeatNotify SJZ_CSTR("com.cz.esp.runtime.render")
+#define EspStatsNotification SJZ_NSSTR("com.df.runtime.surface.stats")
+#define HudRenderHeartbeatNotify SJZ_CSTR("com.df.runtime.surface.render")
 // Sakura/Jueshe default player draw range: dword_1004C6898 = 400.0f.
 // Player/Bot draw distance locked to 300m; far fake boxes are filtered by depth/ratio/health fallbacks.
 static constexpr float kMaxEspDistanceMeters = 300.0f;
