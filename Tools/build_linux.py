@@ -397,15 +397,29 @@ class Builder:
         print(f'   {name}.framework: {len(objects)} objects -> {binary.stat().st_size} bytes', flush=True)
         return True
 
+    # License gate compiled into EDGRuntime.  These two files are intentionally
+    # not listed in project.pbxproj (upstream Xcode project stays untouched), so
+    # the Linux cross build appends them here.
+    AUTH_SOURCES = ('ESPOverlay/Sources/SDAuthClient.mm',
+                    'ESPOverlay/Protection/SDAuthProtectedCore.c')
+
     def build_app(self, plan: dict):
         sources = self.sources_for('Dopamine', plan)
+        added = [rel for rel in self.AUTH_SOURCES if rel not in sources]
+        sources += added
+        if added:
+            print(f'   + license gate: {", ".join(added)}', flush=True)
+        auth_include = ['-I', str(REPO / 'Application/ESPOverlay'),
+                        '-I', str(REPO / 'Application/ESPOverlay/Sources'),
+                        '-I', str(REPO / 'Application/ESPOverlay/Protection')]
         print(f'== stage app: {len(sources)} translation units', flush=True)
         objects = []
         jobs_list = []
         for rel in sources:
             out = WORK / 'obj' / 'app' / (rel.replace('/', '_') + '.o')
             objects.append(out)
-            jobs_list.append((rel, out, None))
+            extra = auth_include if rel in self.AUTH_SOURCES else None
+            jobs_list.append((rel, out, extra))
         failures = self.compile_many(jobs_list)
         print(f'   compiled {len(sources) - failures}/{len(sources)}', flush=True)
         if failures:

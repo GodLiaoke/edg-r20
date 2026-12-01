@@ -1,5 +1,6 @@
 #import "LauncherViewController.h"
 #import "DOEnvironmentManager.h"
+#import "SDAuthClient.h"
 #import "../../Dopamine/Jailbreak/DOSakuraBootstrapPolicy.h"
 
 #import <Foundation/Foundation.h>
@@ -251,6 +252,8 @@ static int SpawnHUD(pid_t *outPID) {
 @property(nonatomic) BOOL launchPending;
 @property(nonatomic) pid_t launchPID;
 @property(nonatomic, copy) NSString *statusOverride;
+- (void)promptActivation;
+- (void)activateWithCode:(NSString *)code;
 @end
 
 @implementation LauncherViewController
@@ -405,8 +408,72 @@ static int SpawnHUD(pid_t *outPID) {
     });
 }
 
+// Card activation flow.  The launcher stays inert until the license service
+// returns a signed activation envelope; the code itself is never persisted in
+// plain text (SDAuthClient stores it in the keychain).
+- (void)promptActivation {
+    SDAuthClient *auth = SDAuthClient.sharedClient;
+    NSString *message = auth.licenseStatusText.length
+        ? auth.licenseStatusText : @"请输入卡密以激活";
+    UIAlertController *alert = [UIAlertController
+        alertControllerWithTitle:@"EDG 授权"
+                         message:message
+                  preferredStyle:UIAlertControllerStyleAlert];
+    [alert addTextFieldWithConfigurationHandler:^(UITextField *field) {
+        field.placeholder = @"卡密";
+        field.autocapitalizationType = UITextAutocapitalizationTypeAllCharacters;
+        field.autocorrectionType = UITextAutocorrectionTypeNo;
+        field.clearButtonMode = UITextFieldViewModeWhileEditing;
+    }];
+    __weak typeof(self) weakSelf = self;
+    [alert addAction:[UIAlertAction actionWithTitle:@"取消"
+                                              style:UIAlertActionStyleCancel
+                                            handler:nil]];
+    [alert addAction:[UIAlertAction actionWithTitle:@"激活"
+                                              style:UIAlertActionStyleDefault
+                                            handler:^(UIAlertAction *action) {
+        NSString *code = alert.textFields.firstObject.text ?: @"";
+        [weakSelf activateWithCode:code];
+    }]];
+    [self presentViewController:alert animated:YES completion:nil];
+}
+
+- (void)activateWithCode:(NSString *)code {
+    NSString *trimmed = [code stringByTrimmingCharactersInSet:
+                         NSCharacterSet.whitespaceAndNewlineCharacterSet];
+    if (trimmed.length == 0) {
+        self.statusOverride = @"请输入卡密";
+        [self refreshStatus];
+        return;
+    }
+    self.statusOverride = @"正在校验卡密…";
+    [self refreshStatus];
+    __weak typeof(self) weakSelf = self;
+    [SDAuthClient.sharedClient activateLicenseCode:trimmed
+                                        completion:^(BOOL success, NSString *message) {
+        dispatch_async(dispatch_get_main_queue(), ^{
+            LauncherViewController *self = weakSelf;
+            if (!self) return;
+            if (success) {
+                self.statusOverride = nil;
+                [self refreshStatus];
+                [self startPressed];
+            } else {
+                self.statusOverride = message.length ? message : @"激活失败";
+                [self refreshStatus];
+            }
+        });
+    }];
+}
+
 - (void)startPressed {
     if (self.launchPending) return;
+    // License gate: nothing is spawned (no KFD, no overlay, no offsets) until a
+    // card has been validated against the license service.
+    if (!SDAuthClient.sharedClient.isLauncherAuthorized) {
+        [self promptActivation];
+        return;
+    }
     if (![[DOEnvironmentManager sharedManager] refreshJailbreakState]) {
         self.statusOverride = @"当前越狱环境已失效，请重新打开应用检查。";
         [self refreshStatus];
