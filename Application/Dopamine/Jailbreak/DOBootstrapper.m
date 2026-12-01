@@ -1125,6 +1125,15 @@ int getCFMajorVersion(void)
     // removeItemAtPath: returns NO for a path that is not there, which used to
     // abort the whole bootstrap. Both of these paths are optional depending on
     // how the bootstrap tarball lays out /var, so only remove when present.
+    // createSymbolicLinkAtPath fails when the parent directory is missing, and
+    // the bootstrap tarball does not always ship an empty /private directory.
+    NSString* jbrootPrivateDir = jbrootPrefix(@"/private");
+    if(![fm fileExistsAtPath:jbrootPrivateDir]) {
+        [fm createDirectoryAtPath:jbrootPrivateDir
+      withIntermediateDirectories:YES
+                       attributes:nil
+                            error:nil];
+    }
     if([fm fileExistsAtPath:jbrootPrefix(@"/private/var")]) {
         DOASSERT([fm removeItemAtPath:jbrootPrefix(@"/private/var") error:nil]);
     }
