@@ -1,4 +1,6 @@
 #import "SDAuthClient.h"
+#import "EDGv4Channel.h"
+#import "EDGv4LegacyBridge.h"
 
 #import <CommonCrypto/CommonDigest.h>
 #import <Security/Security.h>
