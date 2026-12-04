@@ -1,5 +1,6 @@
 // -*- coding: utf-8 -*-
 #include "DrawESP.h"
+#include "ESPDrawList.h"
 #include <cstdint>
 #include <string>
 #include <cmath>
@@ -1369,7 +1370,7 @@ static inline ImU32 EspNameColor(bool isAI) {
                 : IM_COL32(255, 255, 255, 255);
 }
 
-static void DrawEspCornerBox(ImDrawList *drawList,
+static void DrawEspCornerBox(ESPDrawList *drawList,
                              const EspBoxRect &rect,
                              ImU32 color,
                              float thickness,
@@ -1922,7 +1923,7 @@ static inline void ApplyActorAnchorIfNeeded(FVector3D &boneWorld,
     }
 }
 
-static SkeletonDrawResult DrawFixedSdkSkeletonFromTransforms(ImDrawList *drawList,
+static SkeletonDrawResult DrawFixedSdkSkeletonFromTransforms(ESPDrawList *drawList,
                                                             uint64_t character,
                                                             uint64_t mesh,
                                                             const TArrayView64 &componentTransforms,
@@ -2161,7 +2162,7 @@ static SkeletonDrawResult DrawFixedSdkSkeletonFromTransforms(ImDrawList *drawLis
     return result;
 }
 
-static void DrawStableFixedSkeleton(ImDrawList *drawList, const SkeletonDrawResult &pose, bool isAI) {
+static void DrawStableFixedSkeleton(ESPDrawList *drawList, const SkeletonDrawResult &pose, bool isAI) {
     if (!drawList || !pose.hasPose || pose.fixedValidCount < 4) {
         return;
     }
@@ -2223,7 +2224,7 @@ static inline bool ReadMeshBoneTree(uint64_t mesh, TArrayView64 &outBoneTree) {
     return ReadTArrayView(skeleton + DFMOffsets::USkeleton::BoneTree, outBoneTree, 4096);
 }
 
-static bool DrawDynamicSdkSkeletonFromTransforms(ImDrawList *drawList,
+static bool DrawDynamicSdkSkeletonFromTransforms(ESPDrawList *drawList,
                                                  uint64_t baseAddress,
                                                  uint64_t mesh,
                                                  const TArrayView64 &transforms,
@@ -2367,7 +2368,7 @@ static bool DrawDynamicSdkSkeletonFromTransforms(ImDrawList *drawList,
     return drawnSegments >= 3;
 }
 
-static SkeletonDrawResult DrawSdkSkeleton(ImDrawList *drawList,
+static SkeletonDrawResult DrawSdkSkeleton(ESPDrawList *drawList,
                                           uint64_t character,
                                           uint64_t baseAddress,
                                           const FVector3D &actorLocation,
@@ -2911,7 +2912,7 @@ static inline bool ReadCharacterHealth(uint64_t character, float &currentHealth,
     return true;
 }
 
-static void DrawWideSegmentedHealthBar(ImDrawList *drawList,
+static void DrawWideSegmentedHealthBar(ESPDrawList *drawList,
                                        float boxLeft,
                                        float boxRight,
                                        float boxTop,
@@ -2965,7 +2966,7 @@ static void DrawWideSegmentedHealthBar(ImDrawList *drawList,
                       std::max(1.0f, 1.0f * scale));
 }
 
-static bool DrawSimpleBoxAndHealth(ImDrawList *drawList,
+static bool DrawSimpleBoxAndHealth(ESPDrawList *drawList,
                                    const FVector2D &headScreen,
                                    const FVector2D &footScreen,
                                    const FVector2D &canvas,
@@ -3046,7 +3047,7 @@ static bool DrawSimpleBoxAndHealth(ImDrawList *drawList,
     return true;
 }
 
-static void DrawOutlinedText(ImDrawList *drawList, const char *text, ImVec2 pos, ImU32 color, float fontSize, bool centered) {
+static void DrawOutlinedText(ESPDrawList *drawList, const char *text, ImVec2 pos, ImU32 color, float fontSize, bool centered) {
     if (!drawList || !text || !text[0]) {
         return;
     }
@@ -3129,7 +3130,7 @@ static inline bool BuildOffscreenDirection(const FVector3D &worldLocation,
     return std::isfinite(outDirection.x) && std::isfinite(outDirection.y);
 }
 
-static void DrawBackEnemyIndicator(ImDrawList *drawList,
+static void DrawBackEnemyIndicator(ESPDrawList *drawList,
                                    const FVector3D &worldLocation,
                                    const FVector2D &screenPoint,
                                    const FMinimalViewInfo &pov,
@@ -4004,7 +4005,7 @@ static std::string JuesheReadHeldWeaponName(uint64_t actor) {
     return {};
 }
 
-static void JuesheDrawBox(ImDrawList *drawList,
+static void JuesheDrawBox(ESPDrawList *drawList,
                           const EspBoxRect &rect,
                           bool isAI,
                           ImU32 color,
@@ -4019,7 +4020,7 @@ static void JuesheDrawBox(ImDrawList *drawList,
     DrawEspCornerBox(drawList, rect, color, thickness, false);
 }
 
-static void JuesheDrawHealth(ImDrawList *drawList,
+static void JuesheDrawHealth(ESPDrawList *drawList,
                              const EspBoxRect &rect,
                              float currentHealth,
                              float maxHealth,
@@ -4047,7 +4048,7 @@ static void JuesheDrawHealth(ImDrawList *drawList,
                                hpColor);
 }
 
-static void JuesheDrawRay(ImDrawList *drawList,
+static void JuesheDrawRay(ESPDrawList *drawList,
                           const FVector2D &headScreen,
                           const FVector2D &canvas,
                           ImU32 color,
@@ -4072,7 +4073,7 @@ static ImU32 JuesheGearLevelColor(int level) {
     }
 }
 
-static void JuesheDrawHeadArmor(ImDrawList *drawList, const EspBoxRect &rect, uint64_t actor, bool enabled) {
+static void JuesheDrawHeadArmor(ESPDrawList *drawList, const EspBoxRect &rect, uint64_t actor, bool enabled) {
     if (!enabled || !drawList) return;
 
     int helmetLevel = 0;
@@ -4111,7 +4112,7 @@ static void JuesheDrawHeadArmor(ImDrawList *drawList, const EspBoxRect &rect, ui
                      false);
 }
 
-static void JuesheDrawHeldWeapon(ImDrawList *drawList,
+static void JuesheDrawHeldWeapon(ESPDrawList *drawList,
                                   const EspBoxRect &rect,
                                   uint64_t actor,
                                   bool enabled,
@@ -4134,7 +4135,7 @@ static void JuesheDrawHeldWeapon(ImDrawList *drawList,
                      true);
 }
 
-static void JuesheDrawDistance(ImDrawList *drawList,
+static void JuesheDrawDistance(ESPDrawList *drawList,
                                const EspBoxRect &rect,
                                float distanceMeters,
                                ImU32 color,
@@ -4153,7 +4154,7 @@ static void JuesheDrawDistance(ImDrawList *drawList,
                      true);
 }
 
-static void JuesheDrawInfo(ImDrawList *drawList,
+static void JuesheDrawInfo(ESPDrawList *drawList,
                            const EspBoxRect &rect,
                            bool isAI,
                            int teamId,
@@ -4255,7 +4256,7 @@ static void JuesheFormatDefenseLabel(char *buffer,
     }
 }
 
-static void JuesheDrawPlayerCard(ImDrawList *drawList,
+static void JuesheDrawPlayerCard(ESPDrawList *drawList,
                                   const EspBoxRect &rect,
                                   const JueshePlayerCardData &card,
                                   ImU32 boxColor,
@@ -4479,7 +4480,7 @@ static bool JuesheReadSkeletonTransforms(uint64_t mesh, TArrayView64 &transforms
     return ReadRecoveredBoneTransforms(mesh, transforms);
 }
 
-static JuesheSkeletonResult JuesheDrawCachedSkeleton(ImDrawList *drawList,
+static JuesheSkeletonResult JuesheDrawCachedSkeleton(ESPDrawList *drawList,
                                                     uint64_t actor,
                                                     const FMinimalViewInfo &pov,
                                                     const FVector2D &canvas,
@@ -4945,7 +4946,7 @@ static JuesheLootActorState JuesheReadLootActor(
     return JuesheLootActorState::Present;
 }
 
-static void JuesheDrawLootItem(ImDrawList *drawList,
+static void JuesheDrawLootItem(ESPDrawList *drawList,
                                const JuesheLootFrameItem &item,
                                const FMinimalViewInfo &pov,
                                const FVector2D &canvas) {
@@ -5264,7 +5265,7 @@ static JuesheContainerActorState JuesheReadContainerActor(
     return JuesheContainerActorState::Present;
 }
 
-static void JuesheDrawContainer(ImDrawList *drawList,
+static void JuesheDrawContainer(ESPDrawList *drawList,
                                 const JuesheContainerFrameItem &item,
                                 const FMinimalViewInfo &pov,
                                 const FVector2D &canvas) {
@@ -5497,7 +5498,7 @@ struct NativeAimFrameUpdate {
 
 } // namespace
 
-bool ESPBuildFrame(ImDrawList *draw_list,
+bool ESPBuildFrame(ESPDrawList *draw_list,
                    const ImVec2 &displaySize,
                    ImFont *font,
                    int workerIndex,
@@ -5738,7 +5739,7 @@ bool ESPBuildFrame(ImDrawList *draw_list,
     }
     JuesheSetProjectionContext(pov, canvas);
     int classRejected=0,teamRejected=0,positionRejected=0,rangeRejected=0,characterCandidates=0;
-    const int initialVertices=draw_list->VtxBuffer.Size;
+    const int initialVertices=draw_list->VertexCount();
     int humanCount = 0;
     int aiCount = 0;
     int blindCount = 0;
@@ -6079,7 +6080,7 @@ bool ESPBuildFrame(ImDrawList *draw_list,
     } else if (publishStats) {
         PublishEspStats(humanCount, aiCount, blindCount, nearestDistance);
     }
-    const int vertices=draw_list->VtxBuffer.Size-initialVertices;
+    const int vertices=draw_list->VertexCount()-initialVertices;
     const bool stageLogged=ESPReportStage(vertices>0?espdiagnostics::Stage::Ready:espdiagnostics::Stage::NoEntities,
         "world=0x%llx level=0x%llx actors=%d array_read=%d characters=%d class_rejected=%d team_rejected=%d health_invalid=%d position_rejected=%d range_rejected=%d projection_rejected=%d humans=%d ai=%d vertices=%d worker=%d/%d processed=%d invalid=%d self=%d containers=%d loot=%d class_unknown=%d structure_accepted=%d dead=%d ai_filtered=%d arrays=%u clusters=%u levels=%u players=%u raw=%zu source_invalid=%u duplicates=%u read_failures=%u capped=%d self_pawn=0x%llx self_in_list=%d self_class=%d self_structure=%d",
         (unsigned long long)world,(unsigned long long)level,actorCount,actorPointersRead,characterCandidates,classRejected,
@@ -6115,9 +6116,15 @@ bool ESPBuildFrame(ImDrawList *draw_list,
 }
 
 - (void)DrawGame {
-    const ImVec2 displaySize = ImGui::GetIO().DisplaySize;
-    ESPBuildFrame(ImGui::GetForegroundDrawList(),
-                  displaySize,
-                  ImGui::GetFont());
+    // jailbreak-free: no ImGui context, no child process -> JFHost host primitives
+    if (!jfHostReady()) {
+        const ImVec2 displaySize = ImGui::GetIO().DisplaySize;
+        ESPBuildFrame(ESPDrawList(ImGui::GetForegroundDrawList()), displaySize, ImGui::GetFont());
+        return;
+    }
+    jfHostBegin();
+    const ImVec2 displaySize(jfHostWidth(), jfHostHeight());
+    ESPBuildFrame(ESPDrawList(nullptr), displaySize, nullptr);
+    jfHostCommit();
 }
 @end

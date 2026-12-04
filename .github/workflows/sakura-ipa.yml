@@ -118,6 +118,7 @@ jobs:
             "Application/ESPOverlay/Sources/SDAuthClient.mm",
             "Application/ESPOverlay/Protection/SDAuthProtectedCore.c",
             "Application/ESPOverlay/ESP/Kernel/DSBridge.mm",
+            "Application/ESPOverlay/ESP/JFHostStub.mm",
           ]
           # DarkSword 链：根目录 + pe/ + TaskRop/ 三层，全部要编译
           wanted += Dir.glob("Application/ESPOverlay/ESP/Kernel/DS/*.m")
