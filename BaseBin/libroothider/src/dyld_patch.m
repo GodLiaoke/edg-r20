@@ -411,7 +411,11 @@ struct DYLDINFO* loadDyldInfo(const char* path)
 
                 arm_thread_state64_t *threadState = (arm_thread_state64_t*)&tcdata[2];
 #ifdef __arm64e__
+#if defined(__arm64e__) && defined(__DARWIN_ARM_THREAD_STATE64_FLAGS_NO_PTRAUTH)
                 uint64_t entry = (uint64_t)threadState->__opaque_pc;
+#else
+                uint64_t entry = (uint64_t)threadState->__pc;
+#endif
 #else
                 uint64_t entry = (uint64_t)threadState->__pc;
 #endif
@@ -733,10 +737,18 @@ int proc_patch_dyld_internal(pid_t pid, bool spinlockFixOnly)
             JBLogDebug("dyld entrypoint found in thread[%d]:%x", i, allThreads[i]);
 
 #ifdef __arm64e__
+#if defined(__arm64e__) && defined(__DARWIN_ARM_THREAD_STATE64_FLAGS_NO_PTRAUTH)
             void* savedPC = threadState.__opaque_pc;
+#else
+            void* savedPC = (void*)threadState.__pc;
+#endif
             void* resignedPC = ptrauth_sign_unauthenticated((void*)strippedPC, ptrauth_key_process_independent_code, 0);
             __darwin_arm_thread_state64_set_pc_fptr(threadState, resignedPC);
+#if defined(__arm64e__) && defined(__DARWIN_ARM_THREAD_STATE64_FLAGS_NO_PTRAUTH)
             if(threadState.__opaque_pc != savedPC) {
+#else
+            if((void*)threadState.__pc != savedPC) {
+#endif
                 JBLogDebug("target process(%d) used a different pac key, %s", pid, proc_get_path(pid,NULL));
 
                 cs_allow_invalid(bsd_proc, false);
