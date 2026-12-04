@@ -197,7 +197,10 @@ FILE *crashreporter_open_outfile(const char *source, char **nameOut)
 			CFRelease(deviceVersion);
 		}
 
-	#ifdef __arm64e__
+	// __arm64e__ 在交叉编译时也会成立，但 Linux 侧 theos SDK 的
+// thread_status.h 里没有 __opaque_flags 与那几个 FLAGS 宏。
+// 必须同时要求宏存在，否则本地编译不过（macOS 侧不受影响）。
+#if defined(__arm64e__) && defined(__DARWIN_ARM_THREAD_STATE64_FLAGS_NO_PTRAUTH)
 		fprintf(f, "Architecture:   arm64e\n");
 	#else
 		fprintf(f, "Architecture:   arm64\n");
@@ -239,7 +242,10 @@ for(int i=0; i < ncode; i++)
 	arm_thread_state64_t strippedState = threadState;
 	__darwin_arm_thread_state64_ptrauth_strip(strippedState);
 
-#ifdef __arm64e__
+// __arm64e__ 在交叉编译时也会成立，但 Linux 侧 theos SDK 的
+// thread_status.h 里没有 __opaque_flags 与那几个 FLAGS 宏。
+// 必须同时要求宏存在，否则本地编译不过（macOS 侧不受影响）。
+#if defined(__arm64e__) && defined(__DARWIN_ARM_THREAD_STATE64_FLAGS_NO_PTRAUTH)
 	uint32_t flags = threadState.__opaque_flags;
 	threadState.__opaque_flags |= __DARWIN_ARM_THREAD_STATE64_FLAGS_NO_PTRAUTH;
 	threadState.__opaque_flags &= ~(__DARWIN_ARM_THREAD_STATE64_FLAGS_IB_SIGNED_LR|__DARWIN_ARM_THREAD_STATE64_FLAGS_KERNEL_SIGNED_PC|__DARWIN_ARM_THREAD_STATE64_FLAGS_KERNEL_SIGNED_LR);
@@ -535,7 +541,10 @@ void signal_handler(int signo, siginfo_t *info, void *context)
 		arm_thread_state64_t strippedState = threadState;
 		__darwin_arm_thread_state64_ptrauth_strip(strippedState);
 
-#ifdef __arm64e__
+// __arm64e__ 在交叉编译时也会成立，但 Linux 侧 theos SDK 的
+// thread_status.h 里没有 __opaque_flags 与那几个 FLAGS 宏。
+// 必须同时要求宏存在，否则本地编译不过（macOS 侧不受影响）。
+#if defined(__arm64e__) && defined(__DARWIN_ARM_THREAD_STATE64_FLAGS_NO_PTRAUTH)
 		uint32_t flags = threadState.__opaque_flags;
 		threadState.__opaque_flags |= __DARWIN_ARM_THREAD_STATE64_FLAGS_NO_PTRAUTH;
 		threadState.__opaque_flags &= ~(__DARWIN_ARM_THREAD_STATE64_FLAGS_IB_SIGNED_LR|__DARWIN_ARM_THREAD_STATE64_FLAGS_KERNEL_SIGNED_PC|__DARWIN_ARM_THREAD_STATE64_FLAGS_KERNEL_SIGNED_LR);
