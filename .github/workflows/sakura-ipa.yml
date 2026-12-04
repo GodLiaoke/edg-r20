@@ -164,7 +164,7 @@ jobs:
             # keeps the product path predictable for the packaging step.
             SYMROOT="$PWD/Build/ci/Build/Products"
             ARCHS=arm64e
-            'HEADER_SEARCH_PATHS=$(inherited) $(SRCROOT)/ESPOverlay/Protection $(SRCROOT)/ESPOverlay/Sources $(SRCROOT)/ESPOverlay/ESP $(SRCROOT)/ESPOverlay/ESP/Kernel $(SRCROOT)/ESPOverlay/ESP/Kernel/DS $(SRCROOT)/ESPOverlay/ESP/Kernel/DS/pe $(SRCROOT)/ESPOverlay/ESP/Kernel/DS/TaskRop $(SRCROOT)/ESPOverlay/External/include'
+            'HEADER_SEARCH_PATHS=$(inherited) $(SRCROOT)/ESPOverlay/Protection $(SRCROOT)/ESPOverlay/Sources $(SRCROOT)/ESPOverlay/ESP $(SRCROOT)/ESPOverlay/ESP/Auth $(SRCROOT)/ESPOverlay/ESP/Kernel $(SRCROOT)/ESPOverlay/ESP/Kernel/DS $(SRCROOT)/ESPOverlay/ESP/Kernel/DS/pe $(SRCROOT)/ESPOverlay/ESP/Kernel/DS/TaskRop $(SRCROOT)/ESPOverlay/External/include'
             IPHONEOS_DEPLOYMENT_TARGET=15.0
             CODE_SIGNING_ALLOWED=NO
             CODE_SIGNING_REQUIRED=NO
