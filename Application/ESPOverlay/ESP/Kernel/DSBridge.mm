@@ -69,6 +69,14 @@ int BridgeKWrite(uint64_t kaddr, const void *input, size_t size)
 
 } // namespace
 
+// darksword.m 里把它声明成 weak：Aurorion 用 JFCore 装"早期安全读"钩子，
+// EDG 没有 JFCore，所以这里给出明确的"不启用"。不写这个桩的话，
+// 即使声明了 weak，ld64 在没有 -undefined dynamic_lookup 时仍会报未定义。
+extern "C" bool jf_early_install_safe_reader(void)
+{
+    return false;
+}
+
 extern "C" bool DSBridgeRun(void)
 {
     if (ds_is_ready()) {
