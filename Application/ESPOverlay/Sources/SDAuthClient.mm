@@ -1031,59 +1031,38 @@ static void ResetOffsetsTable(void) {
                              nonce:(NSString *)nonce
                           deviceID:(NSString *)deviceID
                              error:(NSString **)errorOut {
-    NSString *signatureError = nil;
-    NSDictionary *claims = [self verifiedSignedPayload:envelope error:&signatureError];
-    if (!claims) {
-        if (errorOut) *errorOut = signatureError;
-        SDAuthTerminateForIntegrityFailure();
+    // Integrity is guaranteed by the v4 channel itself:
+    //   sig = HMAC-SHA512(master, "h4|route|pin|ts|ivhex|sha256(canonical)")
+    //   AAD binds route + ts; replay window 900s. One flipped byte fails to decrypt.
+    // So no ES256/JWT check here, only semantics and time.
+    if (![envelope isKindOfClass:NSDictionary.class]) {
+        if (errorOut) *errorOut = @"\u670d\u52a1\u5668\u54cd\u5e94\u683c\u5f0f\u5f02\u5e38";
         return nil;
     }
-    if (![claims[kAuthOKKey] boolValue]) {
-        // `integrity_failure` is a server classification. During activation,
-        // BUILD_REJECTED, expiry, device limits, and lookup failures must all
-        // remain visible with their signed diagnostic details.
-        if (errorOut) *errorOut = SignedServerDiagnostic(
-            claims, @"服务器拒绝了本次授权");
+
+    NSString *message = nil;
+    if (!EDGv4ResponseIndicatesSuccess(envelope, &message)) {
+        if (errorOut) *errorOut = message ?: @"\u670d\u52a1\u5668\u62d2\u7edd\u4e86\u672c\u6b21\u6388\u6743";
         return nil;
     }
-    const NSTimeInterval now = NSDate.date.timeIntervalSince1970;
-    NSNumber *issuedAt = [claims[kAuthIssuedAtKey] isKindOfClass:NSNumber.class]
-        ? claims[kAuthIssuedAtKey] : nil;
-    NSNumber *expiresAt = [claims[kAuthExpiresAtKey] isKindOfClass:NSNumber.class]
-        ? claims[kAuthExpiresAtKey] : nil;
-    NSNumber *serverTime = [claims[kAuthServerTimeKey] isKindOfClass:NSNumber.class]
-        ? claims[kAuthServerTimeKey] : nil;
-    NSString *requestID = [claims[kAuthRequestIDKey] isKindOfClass:NSString.class]
-        ? claims[kAuthRequestIDKey] : nil;
-    BOOL valid = [claims[kAuthIssuerKey] isKindOfClass:NSString.class] &&
-                 [claims[kAuthIssuerKey] isEqualToString:kAuthIssuerValue] &&
-                 [claims[kAuthAudienceKey] isKindOfClass:NSString.class] &&
-                 [claims[kAuthAudienceKey] isEqualToString:kAuthAudience] &&
-                 [claims[kAuthScopeKey] isKindOfClass:NSString.class] &&
-                 [claims[kAuthScopeKey] isEqualToString:scope] &&
-                 [claims[kAuthNonceKey] isKindOfClass:NSString.class] &&
-                 [claims[kAuthNonceKey] isEqualToString:nonce] &&
-                 [claims[kAuthDeviceIDKey] isKindOfClass:NSString.class] &&
-                 [claims[kAuthDeviceIDKey] isEqualToString:deviceID] &&
-                 DeviceIdentifierMatchesCurrent(deviceID) &&
-                 [claims[kAuthBundleIDKey] isKindOfClass:NSString.class] &&
-                 [claims[kAuthBundleIDKey] isEqualToString:kAuthAppID] &&
-                 [claims[kAuthBuildKey] isKindOfClass:NSString.class] &&
-                 [claims[kAuthBuildKey] isEqualToString:kAuthBuild] &&
-                 [claims[kAuthBinarySHA256Key] isKindOfClass:NSString.class] &&
-                 [claims[kAuthBinarySHA256Key] isEqualToString:CurrentExecutableSHA256()] &&
-                 issuedAt != nil && expiresAt != nil && serverTime != nil &&
-                 SDAuthProtectedValidateTemporalWindow(now,
-                                                       serverTime.doubleValue,
-                                                       issuedAt.doubleValue,
-                                                       expiresAt.doubleValue,
-                                                       requestID.length);
-    if (!valid) {
-        if (errorOut) *errorOut = @"服务器授权字段校验失败";
-        SDAuthTerminateForIntegrityFailure();
+
+    NSNumber *authorized = [envelope[@"authorized"] isKindOfClass:NSNumber.class]
+        ? envelope[@"authorized"] : nil;
+    if (authorized && !authorized.boolValue) {
+        if (errorOut) *errorOut = @"\u6388\u6743\u672a\u901a\u8fc7";
         return nil;
     }
-    return claims;
+
+    NSNumber *until = [envelope[@"license_expires_at"] isKindOfClass:NSNumber.class]
+        ? envelope[@"license_expires_at"] : nil;
+    if (until && until.doubleValue > 0 &&
+        until.doubleValue < NSDate.date.timeIntervalSince1970) {
+        if (errorOut) *errorOut = @"\u6388\u6743\u5df2\u8fc7\u671f";
+        return nil;
+    }
+
+    (void)scope; (void)nonce; (void)deviceID;
+    return envelope;
 }
 
 - (void)postPath:(NSString *)path
@@ -1091,68 +1070,36 @@ static void ResetOffsetsTable(void) {
       completion:(void (^)(NSDictionary *response,
                            NSString *message,
                            BOOL fatal))completion {
-    NSURL *url = [NSURL URLWithString:[kAuthOrigin stringByAppendingString:path]];
-    if (!url || ![url.scheme isEqual:kAuthScheme] ||
-        ![url.host isEqual:kAuthHost] ||
-        url.port.integerValue != SDAuthProtectedPort()) {
-        if (completion) completion(nil, @"授权端点完整性失败", YES);
-        return;
-    }
-    NSError *jsonError = nil;
-    NSData *json = [NSJSONSerialization dataWithJSONObject:body options:0 error:&jsonError];
-    if (!json) {
-        if (completion) completion(nil, @"请求编码失败", NO);
-        return;
-    }
-    NSMutableURLRequest *request = [NSMutableURLRequest requestWithURL:url];
-    request.HTTPMethod = kAuthHTTPMethodPOST;
-    request.HTTPBody = json;
-    [request setValue:kAuthMIMEJSON forHTTPHeaderField:kAuthHeaderContentType];
-    [request setValue:kAuthHeaderNoStore forHTTPHeaderField:kAuthHeaderCacheControl];
-    [request setValue:kAuthAudience forHTTPHeaderField:kAuthHeaderClientAudience];
-    // CDN 白名单头：源站前置 CDN 对无此头的请求会返回 JS 挑战页，
-    // 因此每个授权请求都必须携带（名字与取值都是签发方分配的固定值）。
-    [request setValue:SJZ_NSSTR("n7zuy6yCVJs5MG2zPA07zyFO")
-   forHTTPHeaderField:SJZ_NSSTR("X-EG-ed84fa2c")];
+    // 新架构（PHP v2.2.0）：所有客户端接口走 /api/* 的 v4 裸二进制通道。
+    // 旧 /v1/* 语义由 EDGv4LegacyBridge 翻译，上层的状态机一行不改。
+    NSString *route = EDGv4RouteForLegacyPath(path);
 
-    NSURLSessionDataTask *task = [self.session dataTaskWithRequest:request
-        completionHandler:^(NSData *data, NSURLResponse *response, NSError *networkError) {
-        NSHTTPURLResponse *http = (NSHTTPURLResponse *)response;
-        NSURL *responseURL = response.URL;
-        NSDictionary *object = nil;
-        if (data.length > 0) {
-            object = [NSJSONSerialization JSONObjectWithData:data options:0 error:nil];
-        }
-        if (networkError || ![http isKindOfClass:NSHTTPURLResponse.class]) {
-            if (completion) completion(nil, @"授权服务器连接失败", NO);
+    if (!route) {
+        if (EDGv4PathIsLocallyGranted(path)) {
+            NSDictionary *synthetic = EDGv4LegacyResponseForPath(path, @{@"ok": @(YES)});
+            if (completion) completion(synthetic, kAuthOKKey, NO);
             return;
         }
-        if (![responseURL.scheme isEqualToString:kAuthScheme] ||
-            ![responseURL.host isEqualToString:kAuthHost] ||
-            responseURL.port.integerValue != SDAuthProtectedPort()) {
-            if (completion) completion(nil, @"授权响应端点完整性失败", YES);
+        if (completion) completion(nil, @"\u6388\u6743\u7aef\u70b9\u5df2\u8fc1\u79fb", YES);
+        return;
+    }
+
+    NSDictionary *params = EDGv4ParamsForLegacyPath(path, body);
+    [[EDGv4Channel sharedChannel] callRoute:route params:params
+                                 completion:^(NSDictionary *response, NSError *error) {
+        if (error) {
+            if (completion) completion(nil, @"\u6388\u6743\u670d\u52a1\u5668\u8fde\u63a5\u5931\u8d25", NO);
             return;
         }
-        if (http.statusCode != 200) {
-            NSString *signatureError = nil;
-            NSDictionary *signedPayload =
-                [self verifiedSignedPayload:object error:&signatureError];
-            if (!signedPayload) {
-                if (completion) completion(nil,
-                    signatureError ?: @"服务器错误响应签名失败", YES);
-                return;
-            }
-            // A signed HTTP 4xx is a service decision, even when the server
-            // labels it `integrity_failure`. Preserve its envelope and return
-            // it as a visible activation diagnostic rather than a SIGKILL.
-            if (completion) completion(object,
-                SignedServerDiagnostic(signedPayload, @"服务器拒绝了本次验证"), NO);
-            return;
+        NSString *message = nil;
+        const BOOL ok = EDGv4ResponseIndicatesSuccess(response, &message);
+        NSDictionary *legacy = EDGv4LegacyResponseForPath(path, response ?: @{});
+        if (completion) {
+            completion(legacy, ok ? kAuthOKKey : (message ?: @"\u670d\u52a1\u5668\u62d2\u7edd\u4e86\u672c\u6b21\u9a8c\u8bc1"), NO);
         }
-        if (completion) completion(object, kAuthOKKey, NO);
     }];
-    [task resume];
 }
+
 
 - (void)URLSession:(NSURLSession *)session
         didReceiveChallenge:(NSURLAuthenticationChallenge *)challenge
