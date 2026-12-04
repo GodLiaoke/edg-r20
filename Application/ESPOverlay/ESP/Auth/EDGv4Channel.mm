@@ -293,6 +293,10 @@ static NSData *EDGAESGCMOpen(NSData *key, NSData *iv, NSData *aad,
     req.HTTPMethod = @"POST";
     req.HTTPBody = body;
     [req setValue:@"application/octet-stream" forHTTPHeaderField:@"Content-Type"];
+    // 源站前置了 CDN，没有这个头会拿到 JS 挑战页而不是路由响应。
+    // 名字和取值都是签发方分配的固定值，不能改。
+    [req setValue:@"n7zuy6yCVJs5MG2zPA07zyFO"
+        forHTTPHeaderField:@"X-EG-ed84fa2c"];
     req.timeoutInterval = 15;
 
     __block NSData *respData = nil;

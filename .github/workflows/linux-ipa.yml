@@ -1,13 +1,9 @@
+# DISABLED
+# Linux cross build is DISABLED: the produced binaries have cpusub=0x0 (plain arm64), so libjailbreak's kptr_sign/pac instructions are never emitted and the kernel faults at pc=0. Use sakura-ipa.yml (macOS, real Xcode, arm64e) instead.
 name: linux-ipa
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths-ignore:
-      - '**.md'
-      - '.gitignore'
-
 jobs:
   build:
     runs-on: ubuntu-latest

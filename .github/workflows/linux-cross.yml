@@ -1,3 +1,5 @@
+# DISABLED
+# Disabled for the same reason as linux-ipa.yml - only macOS builds are valid.
 name: linux-cross
 
 # Cross-builds EDG-R20.ipa on a GitHub-hosted *ubuntu* runner.
@@ -15,23 +17,6 @@ name: linux-cross
 
 on:
   workflow_dispatch:
-    inputs:
-      stage:
-        description: 'build stage to run'
-        type: choice
-        options: [all, deps, roothider, libjailbreak, frameworks, app]
-        default: all
-      jobs:
-        description: 'parallel compile jobs'
-        default: '4'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/linux-cross.yml'
-      - 'Tools/**'
-      - 'Application/**'
-      - 'LINUX-CROSS.md'
-
 permissions:
   contents: read
 
