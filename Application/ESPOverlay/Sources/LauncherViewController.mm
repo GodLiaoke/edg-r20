@@ -1,5 +1,8 @@
 #import "LauncherViewController.h"
 #import "EDGv4AppState.h"
+#import "JFHostLite.h"
+#import "DrawESP.h"
+
 #import "DOEnvironmentManager.h"
 #import "SDAuthClient.h"
 #import "../../Dopamine/Jailbreak/DOSakuraBootstrapPolicy.h"
