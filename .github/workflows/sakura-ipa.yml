@@ -118,7 +118,7 @@ jobs:
             "Application/ESPOverlay/Sources/SDAuthClient.mm",
             "Application/ESPOverlay/Protection/SDAuthProtectedCore.c",
             "Application/ESPOverlay/ESP/Kernel/DSBridge.mm",
-            "Application/ESPOverlay/ESP/JFHostStub.mm",
+            "Application/ESPOverlay/ESP/JFHostLite.mm",
             "Application/ESPOverlay/ESP/Auth/EDGv4Channel.mm",
             "Application/ESPOverlay/ESP/Auth/EDGv4LegacyBridge.mm",
             "Application/ESPOverlay/ESP/Auth/EDGv4AppState.mm",

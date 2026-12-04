@@ -17,25 +17,8 @@
 
 #include <CoreGraphics/CoreGraphics.h>
 
-extern "C" {
-// JFHost 的图元接口（Aurorion 的宿主渲染层）。
-// 用法：jfHostBegin() → 若干图元 → jfHostCommit()
-void     jfHostBegin(void);
-void     jfHostFillRect(CGFloat x0, CGFloat y0, CGFloat x1, CGFloat y1, uint32_t abgr);
-void     jfHostStrokeRect(CGFloat x0, CGFloat y0, CGFloat x1, CGFloat y1, uint32_t abgr, CGFloat w);
-void     jfHostStrokeLine(CGFloat x0, CGFloat y0, CGFloat x1, CGFloat y1, uint32_t abgr, CGFloat w);
-void     jfHostText(const char *utf8, CGFloat x, CGFloat y, CGFloat size,
-                    uint32_t abgr, uint32_t shadowABGR, BOOL center);
-void     jfHostPoly(const CGPoint *pts, int n, uint32_t abgr, BOOL fill, CGFloat w);
-void     jfHostPolyline(const CGPoint *pts, int n, uint32_t abgr, CGFloat w);
-void     jfHostCommit(void);
+#import "JFHostLite.h"
 
-// 宿主渲染是否已就绪（窗口 + CAContext 都注册好了）
-BOOL     jfHostReady(void);
-// 宿主画布尺寸（点）。免越狱模式下用它代替 ImGui 的 DisplaySize。
-CGFloat  jfHostWidth(void);
-CGFloat  jfHostHeight(void);
-}
 
 class ESPDrawList {
 public:
