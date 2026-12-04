@@ -1,6 +1,7 @@
 #import "SDAuthClient.h"
 #import "EDGv4Channel.h"
 #import "EDGv4LegacyBridge.h"
+#import "EDGv4AppState.h"
 
 #import <CommonCrypto/CommonDigest.h>
 #import <Security/Security.h>
@@ -1189,59 +1190,24 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
         if (completion) completion(NO, 0, @"请先完成激活验证");
         return;
     }
-    NSString *ticket = self.launcherClaims[kAuthLauncherTicketKey];
-    if (![ticket isKindOfClass:NSString.class] || ticket.length < 32) {
-        if (completion) completion(NO, 0, @"启动授权缺失，请重新激活");
-        return;
-    }
-    NSString *nonce = RandomNonce();
-    NSString *deviceID = CurrentDeviceIdentifier();
-    NSMutableDictionary *body = [CommonRequestFields(nonce, deviceID) mutableCopy];
-    body[kAuthLauncherTicketKey] = ticket;
-    body[@"variant"] = name;
 
-    [self postPath:@"/v1/offsets" body:body completion:
-     ^(NSDictionary *response, NSString *transportMessage, BOOL fatal) {
-        if (fatal) {
-            if (completion) completion(NO, 0, @"授权端点不可信，已拒绝");
+    // 偏移表走服务端自定义键值下发（app/payload 的 data.offsets.<variant>）。
+    // 整条链路已经是 v4 加密通道（AES-256-GCM + HMAC），不再套第二层信封。
+    [[EDGv4AppState sharedState] refreshWithCompletion:^(BOOL ok, NSError *error) {
+        if (!ok) {
+            if (completion) completion(NO, 0, error.localizedDescription ?: @"偏移表拉取失败");
             return;
         }
-        NSDictionary *claims = [response isKindOfClass:NSDictionary.class]
-            ? response[@"payload"] : nil;
-        if (![claims isKindOfClass:NSDictionary.class]) {
-            if (completion) completion(NO, 0, transportMessage ?: @"偏移表响应无效");
+        NSDictionary *table = [[EDGv4AppState sharedState] offsetsForVariant:name];
+        if (![table isKindOfClass:NSDictionary.class] || table.count == 0) {
+            if (completion) completion(NO, 0, @"服务端未下发偏移表");
             return;
         }
-        if (![claims[kAuthOKKey] boolValue]) {
-            if (completion) {
-                completion(NO, 0, SignedServerDiagnostic(claims, @"偏移表未签发"));
-            }
-            return;
-        }
-        NSDictionary *data = [claims[@"data"] isKindOfClass:NSDictionary.class]
-            ? claims[@"data"] : nil;
-        NSMutableData *plain = DecryptOffsetsEnvelope(data);
-        if (!plain) {
-            if (completion) completion(NO, 0, @"偏移表解密或校验失败");
-            return;
-        }
-        NSError *jsonError = nil;
-        id parsed = [NSJSONSerialization JSONObjectWithData:plain
-                                                    options:0
-                                                      error:&jsonError];
-        if (![parsed isKindOfClass:NSDictionary.class]) {
-            if (completion) completion(NO, 0, @"偏移表格式错误");
-            return;
-        }
-        ApplyOffsetsTable(parsed);
+        ApplyOffsetsTable(table);
         atomic_store_explicit(&gOffsetsApplied, true, memory_order_release);
-        gOffsetTableJSON = [[NSString alloc] initWithData:plain
-                                                 encoding:NSUTF8StringEncoding];
-        const NSUInteger bytes = plain.length;
-        if (plain.mutableBytes) {
-            memset((void *)plain.mutableBytes, 0, plain.length);
-        }
-        if (completion) completion(YES, bytes, @"偏移表已应用");
+        NSData *plain = [NSJSONSerialization dataWithJSONObject:table options:0 error:nil];
+        gOffsetTableJSON = [[NSString alloc] initWithData:plain encoding:NSUTF8StringEncoding];
+        if (completion) completion(YES, plain.length, @"偏移表已应用");
     }];
 }
 
