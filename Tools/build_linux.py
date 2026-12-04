@@ -117,6 +117,7 @@ class Builder:
             'Application/ESPOverlay', 'Application/ESPOverlay/Sources',
             'Application/ESPOverlay/Protection', 'Application/ESPOverlay/ESP',
             'Application/ESPOverlay/ESP/Headers', 'Application/ESPOverlay/ESP/HUD',
+            'Application/ESPOverlay/ESP/Auth',
             'Application/ESPOverlay/ESP/ImGui', 'Application/ESPOverlay/ESP/Kernel',
             'Application/ESPOverlay/ESP/HanaBi', 'Application/ESPOverlay/Exploitation',
             'Application/ESPOverlay/Exploitation/libjailbreak',
