@@ -155,11 +155,18 @@ class Builder:
         return flags
 
     def link_flags(self) -> list[str]:
-        if not self.ld:
-            return []
-        if '/' in self.ld or '\\' in self.ld:
-            return ['--ld-path=' + self.ld]
-        return ['-fuse-ld=' + self.ld]
+        flags: list[str] = []
+        if self.ld:
+            if '/' in self.ld or '\\' in self.ld:
+                flags.append('--ld-path=' + self.ld)
+            else:
+                flags.append('-fuse-ld=' + self.ld)
+        # ld64.lld 不像 Apple 的 ld64 那样能从 -target 推断平台，缺这两条会报：
+        #   ld64.lld: error: must specify -platform_version
+        #   ld64.lld: error: missing or unsupported -arch arm64e
+        flags.append('-Wl,-platform_version,ios,' + IOS_MIN + ',' + IOS_MIN)
+        flags.append('-Wl,-arch,arm64e')
+        return flags
 
     def sdk_lib(self, name: str) -> list[str]:
         """Resolve `-l<name>` against the SDK when the tbd name is versioned."""
