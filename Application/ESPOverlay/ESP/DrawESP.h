@@ -51,7 +51,7 @@ struct ESPLootValuePanelSnapshot {
 std::shared_ptr<const ESPLootValuePanelSnapshot>
 ESPGetLootValuePanelSnapshot();
 
-bool ESPBuildFrame(ImDrawList *drawList,
+bool ESPBuildFrame(ESPDrawList *drawList,
                    const ImVec2 &displaySize,
                    ImFont *font,
                    int workerIndex = 0,
