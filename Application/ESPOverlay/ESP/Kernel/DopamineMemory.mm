@@ -1,5 +1,6 @@
 #include "DSMemory.h"
 #include "DOPMemoryCore.h"
+#include "DSBridge.h"
 #import <Foundation/Foundation.h>
 extern "C" {
 #include <libjailbreak/info.h>
@@ -184,27 +185,49 @@ bool DSMemoryTryJailbreakd() { return DSMemoryActivate(); }
 bool DSMemoryTrySelector5XPC() { return DSMemoryActivate(); }
 bool DSMemoryUsingSelector5Backend() { return false; }
 void DSMemoryUseKFDBackend(bool) {}
-bool DSMemoryUsingKFDBackend() { return false; }
+// 免越狱时由 DSBridge 接管 gPrimitives，这里如实反映当前走的是哪条通道。
+bool DSMemoryUsingKFDBackend() { return DSBridgePrimitivesInstalled(); }
 bool DSMemoryUsingLocalProcBackend() { return DSMemoryIsReady(); }
 bool DSMemoryTryProcHandoff() { return DSMemoryActivate(); }
 bool DSMemoryActivate() {
     std::unique_lock<std::shared_mutex> lock(gLock);
     if (gReady) return true;
-    if (geteuid() != 0 && jbclient_dopamine_get_root() != 0) {
-        DSDiagnosticsLog("dopamine", "root handoff failed uid=%d euid=%d", getuid(), geteuid());
-        return false;
+
+    // ── 后端选择 ────────────────────────────────────────────────────────
+    // 越狱可用（已经是 uid 0，或能从 jbserver 拿到 root）→ 走 jbclient，
+    // 行为与官方 Dopamine 完全一致；否则走 DarkSword 免越狱通道。
+    // 两条路最终都只是把函数指针装进同一份 gPrimitives，
+    // 所以上层 kread64/kwrite64/DSTargetRead 完全不需要区分模式。
+    const bool jailbroken = (geteuid() == 0) || (jbclient_dopamine_get_root() == 0);
+
+    if (jailbroken) {
+        if (geteuid() != 0) {
+            if (setgid(0) || setuid(0) || getuid() != 0) {
+                DSDiagnosticsLog("dopamine", "root credentials failed errno=%d", errno);
+                return false;
+            }
+        }
+        if (!gInitialized) {
+            const int result = jbclient_initialize_primitives();
+            if (result) {
+                DSDiagnosticsLog("dopamine", "initialize primitives result=%d", result);
+                return false;
+            }
+            gInitialized = true;
+        }
+        DSDiagnosticsLog("dopamine", "backend=jailbreak uid=%d", getuid());
     }
-    if (setgid(0) || setuid(0) || getuid() != 0) {
-        DSDiagnosticsLog("dopamine", "root credentials failed errno=%d", errno);
-        return false;
-    }
-    if (!gInitialized) {
-        const int result = jbclient_initialize_primitives();
-        if (result) { DSDiagnosticsLog("dopamine", "initialize primitives result=%d", result); return false; }
+    else {
+        // 免越狱：DarkSword 起爆，然后把 ds_kreadbuf/ds_kwritebuf 装进 gPrimitives。
+        if (!DSBridgeRun()) {
+            DSDiagnosticsLog("dopamine", "darksword failed: %s", DSBridgeLastError());
+            return false;
+        }
+        DSBridgeInstallPrimitives();
         gInitialized = true;
+        DSDiagnosticsLog("dopamine", "backend=darksword uid=%d", getuid());
     }
-    // Dopamine deserializes the current boot's offsets and initializes its
-    // own page translation here. No old KFD offsets or page-table code runs.
+
     gPageSize = static_cast<size_t>(getpagesize());
     gReady = SelfTest();
     DSDiagnosticsLog("dopamine", "ready=%d page-size=%zu", gReady.load(), gPageSize);

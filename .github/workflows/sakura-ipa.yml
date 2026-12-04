@@ -112,16 +112,39 @@ jobs:
           require "xcodeproj"
           project = Xcodeproj::Project.open("Application/Dopamine.xcodeproj")
           target = project.targets.find { |t| t.name == "Dopamine" } or abort "no Dopamine target"
+
+          # 授权层 + 免越狱内核层（DSBridge 起爆，DS 链提供 kread/kwrite）
           wanted = [
             "Application/ESPOverlay/Sources/SDAuthClient.mm",
             "Application/ESPOverlay/Protection/SDAuthProtectedCore.c",
+            "Application/ESPOverlay/ESP/Kernel/DSBridge.mm",
           ]
-          wanted.each do |rel|
-            next if target.source_build_phase.files_references.any? { |r| r.path.to_s.end_with?(File.basename(rel)) }
+          # DarkSword 链：根目录 + pe/ + TaskRop/ 三层，全部要编译
+          wanted += Dir.glob("Application/ESPOverlay/ESP/Kernel/DS/*.m")
+          wanted += Dir.glob("Application/ESPOverlay/ESP/Kernel/DS/pe/*.m")
+          wanted += Dir.glob("Application/ESPOverlay/ESP/Kernel/DS/TaskRop/*.m")
+
+          added = 0
+          wanted.uniq.each do |rel|
+            next unless File.exist?(rel)
+            base = File.basename(rel)
+            next if target.source_build_phase.files_references.any? { |r| r.path.to_s.end_with?(base) }
             ref = project.new_file(File.expand_path(rel))
             target.add_file_references([ref])
+            added += 1
             puts "added #{rel}"
           end
+
+          # DS 的 pe/ 和 TaskRop/ 头文件要能被 <darksword/pe/...> 这种相对 include 找到
+          base_cfg = project.build_configurations.first
+          if base_cfg
+            rel = '$(SRCROOT)/ESPOverlay/ESP/Kernel/DS'
+            existing = base_cfg.build_settings['HEADER_SEARCH_PATHS']
+            base_cfg.build_settings['HEADER_SEARCH_PATHS'] =
+              existing.is_a?(Array) ? (existing + [rel]) : "$(inherited) #{rel}"
+          end
+
+          puts "registered #{added} new source files"
           project.save
           RUBY
 
