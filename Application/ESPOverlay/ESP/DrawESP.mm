@@ -6119,12 +6119,14 @@ bool ESPBuildFrame(ESPDrawList *draw_list,
     // jailbreak-free: no ImGui context, no child process -> JFHost host primitives
     if (!jfHostReady()) {
         const ImVec2 displaySize = ImGui::GetIO().DisplaySize;
-        ESPBuildFrame(ESPDrawList(ImGui::GetForegroundDrawList()), displaySize, ImGui::GetFont());
+        ESPDrawList dl(ImGui::GetForegroundDrawList());
+        ESPBuildFrame(&dl, displaySize, ImGui::GetFont());
         return;
     }
     jfHostBegin();
     const ImVec2 displaySize(jfHostWidth(), jfHostHeight());
-    ESPBuildFrame(ESPDrawList(nullptr), displaySize, nullptr);
+    ESPDrawList dl(nullptr);
+    ESPBuildFrame(&dl, displaySize, nullptr);
     jfHostCommit();
 }
 @end

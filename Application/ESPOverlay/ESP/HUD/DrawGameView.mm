@@ -919,7 +919,7 @@ ImFontConfig fontConfig = hudlive::FontConfig();
         const double readStart=CACurrentMediaTime();
         const bool valid=hudlive::Draw(
             []{ return DSTargetGetGeneration(); },
-            [&](ImDrawList *list){ return ESPBuildFrame(ESPDrawList(list),io.DisplaySize,ImGui::GetFont()); });
+            [&](ImDrawList *list){ return ESPDrawList dl(list); return ESPBuildFrame(&dl,io.DisplaySize,ImGui::GetFont()); });
         const double readEnd=CACurrentMediaTime();
         readDrawMs=(readEnd-readStart)*1000.0;frameValid=valid;
         const bool rebind=gHUDRecovery.Update(valid,readEnd,[]{
