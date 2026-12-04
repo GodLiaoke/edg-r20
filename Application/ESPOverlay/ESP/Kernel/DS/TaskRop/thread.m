@@ -10,7 +10,7 @@
 
 #import <Foundation/Foundation.h>
 #import <UIKit/UIKit.h>
-#import "darksword.h"
+#import "ds_core.h"
 #import "utils.h"
 #import "offsets.h"
 

@@ -6,7 +6,7 @@
 //
 
 #import "decrypt.h"
-#import "darksword.h"
+#import "ds_core.h"
 #import "offsets.h"
 #import "utils.h"
 #import "vm.h"

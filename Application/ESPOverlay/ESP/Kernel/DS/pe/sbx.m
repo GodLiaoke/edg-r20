@@ -21,7 +21,7 @@
 
 #include "sbx.h"
 #include "utils.h"
-#include "darksword.h"
+#include "ds_core.h"
 
 #define MAC_SYS_SANDBOX_EXTENSION_ISSUE 461
 

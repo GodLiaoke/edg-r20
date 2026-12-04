@@ -8,7 +8,7 @@
 #include <stdbool.h>
 #include <sys/sysctl.h>
 #include <mach/machine.h>
-#import "darksword.h"
+#import "ds_core.h"
 
 static bool ispac(void) {
     cpu_subtype_t cpusubtype = 0;

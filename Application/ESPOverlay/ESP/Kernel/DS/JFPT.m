@@ -48,7 +48,7 @@
 #include <unistd.h>
 
 #ifndef JFRT_HOST_TEST
-#include "darksword.h"
+#include "ds_core.h"
 #include "xpaci.h"
 #endif
 

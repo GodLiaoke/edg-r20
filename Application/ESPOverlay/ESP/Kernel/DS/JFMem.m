@@ -16,7 +16,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "darksword.h"
+#include "ds_core.h"
 #include "utils.h"
 
 // ── 状态 ─────────────────────────────────────────────────────────────

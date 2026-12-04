@@ -7,7 +7,7 @@
 
 #import <Foundation/Foundation.h>
 #import "fileport.h"
-#import "darksword.h"
+#import "ds_core.h"
 #import "offsets.h"
 #import "persistence.h"
 #import "utils.h"

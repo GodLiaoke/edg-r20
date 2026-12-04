@@ -6,7 +6,7 @@
 //
 
 #import "utils.h"
-#import "darksword.h"
+#import "ds_core.h"
 #import "xpf.h"
 #import "offsets.h"
 #import "xpaci.h"

@@ -28,7 +28,7 @@
 #import "pac.h"
 #import "thread.h"
 #import "offsets.h"
-#import "darksword.h"
+#import "ds_core.h"
 #import "utils.h"
 
 extern int proc_name(int pid, void *buffer, uint32_t buffersize);

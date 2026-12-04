@@ -5,7 +5,7 @@
 //  Created by ruter on 23.03.26.
 //
 
-#include "darksword.h"
+#include "ds_core.h"
 #include "persistence.h"
 #include "utils.h"
 #include "xpaci.h"

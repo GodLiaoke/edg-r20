@@ -9,7 +9,7 @@
 #ifndef compat_h
 #define compat_h
 
-#import "darksword.h"
+#import "ds_core.h"
 #import "offsets.h"
 #import "utils.h"
 

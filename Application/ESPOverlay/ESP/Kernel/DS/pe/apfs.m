@@ -5,7 +5,7 @@
 //  Created by ruter on 09.04.26.
 //
 
-#import "darksword.h"
+#import "ds_core.h"
 #import "offsets.h"
 #import "utils.h"
 #import "xpaci.h"
