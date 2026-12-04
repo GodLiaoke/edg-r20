@@ -6,10 +6,10 @@
 //
 
 #include "ds_core.h"
-#include "persistence.h"
-#include "utils.h"
+#include "ds_persistence.h"
+#include "ds_utils.h"
 #include "xpaci.h"
-#include "offsets.h"
+#include "ds_offsets.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdint.h>

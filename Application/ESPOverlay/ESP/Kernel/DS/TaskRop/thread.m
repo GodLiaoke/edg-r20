@@ -11,8 +11,8 @@
 #import <Foundation/Foundation.h>
 #import <UIKit/UIKit.h>
 #import "ds_core.h"
-#import "utils.h"
-#import "offsets.h"
+#import "ds_utils.h"
+#import "ds_offsets.h"
 
 // xnu-10002.81.5/osfmk/kern/ast.h
 #define AST_GUARD               0x1000

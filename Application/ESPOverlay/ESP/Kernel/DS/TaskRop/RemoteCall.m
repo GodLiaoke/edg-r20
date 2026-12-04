@@ -27,9 +27,9 @@
 #import "exc.h"
 #import "pac.h"
 #import "thread.h"
-#import "offsets.h"
+#import "ds_offsets.h"
 #import "ds_core.h"
-#import "utils.h"
+#import "ds_utils.h"
 
 extern int proc_name(int pid, void *buffer, uint32_t buffersize);
 extern int proc_pidpath(int pid, void *buffer, uint32_t buffersize);

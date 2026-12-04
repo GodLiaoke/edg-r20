@@ -7,8 +7,8 @@
 
 #import "vnode.h"
 #import "ds_core.h"
-#import "utils.h"
-#import "offsets.h"
+#import "ds_utils.h"
+#import "ds_offsets.h"
 #import "xpaci.h"
 
 #import <stdlib.h>

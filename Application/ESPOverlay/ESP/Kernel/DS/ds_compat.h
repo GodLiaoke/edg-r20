@@ -10,8 +10,8 @@
 #define compat_h
 
 #import "ds_core.h"
-#import "offsets.h"
-#import "utils.h"
+#import "ds_offsets.h"
+#import "ds_utils.h"
 
 #define SYSTEM_VERSION_GREATER_THAN_OR_EQUAL_TO(v) \
     ([[[UIDevice currentDevice] systemVersion] compare:v options:NSNumericSearch] != NSOrderedAscending)

@@ -17,7 +17,7 @@
 #include <string.h>
 
 #include "ds_core.h"
-#include "utils.h"
+#include "ds_utils.h"
 
 // ── 状态 ─────────────────────────────────────────────────────────────
 

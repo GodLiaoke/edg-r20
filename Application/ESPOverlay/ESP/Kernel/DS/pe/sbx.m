@@ -20,7 +20,7 @@
 #include <mach/machine.h>
 
 #include "sbx.h"
-#include "utils.h"
+#include "ds_utils.h"
 #include "ds_core.h"
 
 #define MAC_SYS_SANDBOX_EXTENSION_ISSUE 461

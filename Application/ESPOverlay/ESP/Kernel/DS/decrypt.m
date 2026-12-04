@@ -5,10 +5,10 @@
 //  Created by neonmodder123 on 23.05.26.
 //
 
-#import "decrypt.h"
+#import "ds_decrypt.h"
 #import "ds_core.h"
-#import "offsets.h"
-#import "utils.h"
+#import "ds_offsets.h"
+#import "ds_utils.h"
 #import "vm.h"
 
 #import <Foundation/Foundation.h>

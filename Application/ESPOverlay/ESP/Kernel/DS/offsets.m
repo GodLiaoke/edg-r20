@@ -15,8 +15,8 @@
 
 #import "xpf.h"
 #import "libgrabkernel2.h"
-#import "offsets.h"
-#import "utils.h"
+#import "ds_offsets.h"
+#import "ds_utils.h"
 #import "vnode.h"
 #import "ds_core.h"
 

@@ -8,8 +8,8 @@
 #import "xpf.h"
 #include "vfs.h"
 #include "ds_core.h"
-#include "utils.h"
-#include "offsets.h"
+#include "ds_utils.h"
+#include "ds_offsets.h"
 
 #include <stdio.h>
 #include <stdlib.h>

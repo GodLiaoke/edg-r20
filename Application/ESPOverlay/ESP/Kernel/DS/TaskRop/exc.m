@@ -8,7 +8,7 @@
 #import "exc.h"
 #import "RemoteCall.h"
 #import "pac.h"
-#import "offsets.h"
+#import "ds_offsets.h"
 #import <Foundation/Foundation.h>
 #import <mach/mach.h>
 

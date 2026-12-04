@@ -8,9 +8,9 @@
 #import <Foundation/Foundation.h>
 #import "RemoteCall.h"
 #import "vm.h"
-#import "offsets.h"
+#import "ds_offsets.h"
 #import "ds_core.h"
-#import "utils.h"
+#import "ds_utils.h"
 
 #define VM_PAGE_PACKED_PTR_BITS                         31
 #define VM_PAGE_PACKED_PTR_SHIFT                        6

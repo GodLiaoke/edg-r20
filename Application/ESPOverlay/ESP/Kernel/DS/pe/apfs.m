@@ -6,8 +6,8 @@
 //
 
 #import "ds_core.h"
-#import "offsets.h"
-#import "utils.h"
+#import "ds_offsets.h"
+#import "ds_utils.h"
 #import "xpaci.h"
 
 #include <stdint.h>

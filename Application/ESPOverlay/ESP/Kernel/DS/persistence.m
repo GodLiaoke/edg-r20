@@ -6,11 +6,11 @@
 //
 
 #import <Foundation/Foundation.h>
-#import "fileport.h"
+#import "ds_fileport.h"
 #import "ds_core.h"
-#import "offsets.h"
-#import "persistence.h"
-#import "utils.h"
+#import "ds_offsets.h"
+#import "ds_persistence.h"
+#import "ds_utils.h"
 
 #import "TaskRop/RemoteCall.h"
 
