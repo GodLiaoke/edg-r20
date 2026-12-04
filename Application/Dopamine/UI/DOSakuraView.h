@@ -15,6 +15,8 @@ NS_ASSUME_NONNULL_BEGIN
 @property(nonatomic, readonly) UITextView *logView;
 @property(nonatomic, readonly) UIActivityIndicatorView *activity;
 - (instancetype)initWithPage:(DOSakuraPage)page;
+@property(nonatomic, readonly) UILabel *announcementLabel;
+- (void)setAnnouncement:(nullable NSString *)text;
 - (void)setStatus:(NSString *)text error:(BOOL)error;
 - (void)setBusy:(BOOL)busy;
 + (UIColor *)accentColor;

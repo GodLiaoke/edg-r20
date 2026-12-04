@@ -137,6 +137,7 @@ static void SKEDGMark(CGContextRef ctx, CGPoint center, CGFloat radius, CGFloat 
 @property(nonatomic, readwrite) UILabel *headline;
 @property(nonatomic, readwrite) UILabel *statusLabel;
 @property(nonatomic, readwrite) UILabel *badge;
+@property(nonatomic, readwrite) UILabel *announcementLabel;
 @property(nonatomic, readwrite) UIButton *primaryButton;
 @property(nonatomic, readwrite) UIButton *secondaryButton;
 @property(nonatomic, readwrite) UITextView *logView;
@@ -297,6 +298,38 @@ static void SKEDGMark(CGContextRef ctx, CGPoint center, CGFloat radius, CGFloat 
         width, [stack.widthAnchor constraintLessThanOrEqualToConstant:430],
     ]];
     return self;
+}
+
+- (void)setAnnouncement:(nullable NSString *)text {
+    if (!text.length) {
+        self.announcementLabel.hidden = YES;
+        self.announcementLabel.text = nil;
+        return;
+    }
+    if (!self.announcementLabel) {
+        UILabel *label = [self label:text size:12 weight:UIFontWeightMedium];
+        label.numberOfLines = 0;
+        label.textColor = [UIColor colorWithRed:0.98 green:0.85 blue:0.35 alpha:1.0];
+        label.backgroundColor = [UIColor colorWithWhite:1.0 alpha:0.06];
+        label.layer.cornerRadius = 8;
+        label.layer.masksToBounds = YES;
+        label.textAlignment = NSTextAlignmentLeft;
+        label.accessibilityIdentifier = @"edg.announcement";
+        self.announcementLabel = label;
+
+        UIView *host = self.statusLabel.superview;
+        if ([host isKindOfClass:UIStackView.class]) {
+            UIStackView *stack = (UIStackView *)host;
+            NSUInteger idx = [stack.arrangedSubviews indexOfObject:self.statusLabel];
+            if (idx == NSNotFound) idx = 0;
+            [stack insertArrangedSubview:label atIndex:idx];
+        } else if (host) {
+            [host addSubview:label];
+        }
+    } else {
+        self.announcementLabel.text = text;
+        self.announcementLabel.hidden = NO;
+    }
 }
 
 - (void)setStatus:(NSString *)text error:(BOOL)error {

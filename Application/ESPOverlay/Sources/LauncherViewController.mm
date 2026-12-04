@@ -1,4 +1,5 @@
 #import "LauncherViewController.h"
+#import "EDGv4AppState.h"
 #import "DOEnvironmentManager.h"
 #import "SDAuthClient.h"
 #import "../../Dopamine/Jailbreak/DOSakuraBootstrapPolicy.h"
@@ -284,6 +285,7 @@ static int SpawnHUD(pid_t *outPID) {
         [weakSelf refreshStatus];
     }];
     [self refreshStatus];
+    [self refreshServerState];
 }
 - (void)viewDidDisappear:(BOOL)animated {
     [super viewDidDisappear:animated];
@@ -497,6 +499,64 @@ static int SpawnHUD(pid_t *outPID) {
     }];
 }
 
+
+#pragma mark - 服务端运维态（公告 / 维护 / 强制更新）
+
+- (void)refreshServerState {
+    __weak LauncherViewController *weakSelf = self;
+    [[EDGv4AppState sharedState] refreshWithCompletion:^(BOOL ok, NSError *error) {
+        LauncherViewController *me = weakSelf;
+        if (!me) return;
+        if (!ok) {
+            if (!me.launchPending) {
+                me.statusOverride = [NSString stringWithFormat:@"运维态获取失败：%@",
+                                     error.localizedDescription ?: @"网络异常"];
+                [me refreshStatus];
+            }
+            return;
+        }
+        [me applyAnnouncementBanner];
+        [me refreshStatus];
+    }];
+}
+
+- (void)applyAnnouncementBanner {
+    NSString *text = [EDGv4AppState sharedState].announcement;
+    if (!text.length) {
+        [self.page setAnnouncement:nil];
+        return;
+    }
+    NSString *prefix = [EDGv4AppState sharedState].announcementIsPinned ? @"【置顶】" : @"";
+    [self.page setAnnouncement:[prefix stringByAppendingString:text]];
+}
+
+- (void)presentBlockingAlert:(NSString *)reason {
+    if (self.presentedViewController) return;
+
+    EDGUpdateUrgency urgency = [EDGv4AppState sharedState].urgency;
+    NSString *url = [EDGv4AppState sharedState].updateURL;
+    BOOL wantsUpdate = (urgency == EDGUpdateUrgencyForced ||
+                        urgency == EDGUpdateUrgencyBlocked) && url.length;
+
+    UIAlertController *alert = [UIAlertController
+        alertControllerWithTitle:(wantsUpdate ? @"需要更新" : @"暂时不可用")
+                         message:reason
+                  preferredStyle:UIAlertControllerStyleAlert];
+
+    if (wantsUpdate) {
+        [alert addAction:[UIAlertAction actionWithTitle:@"去更新"
+                                                  style:UIAlertActionStyleDefault
+                                                handler:^(UIAlertAction *a) {
+            NSURL *u = [NSURL URLWithString:url];
+            if (u) [[UIApplication sharedApplication] openURL:u options:@{} completionHandler:nil];
+        }]];
+    }
+    [alert addAction:[UIAlertAction actionWithTitle:@"知道了"
+                                              style:UIAlertActionStyleCancel
+                                            handler:nil]];
+    [self presentViewController:alert animated:YES completion:nil];
+}
+
 - (void)startPressed {
     if (self.launchPending) return;
     // License gate: nothing is spawned (no KFD, no overlay, no offsets) until a
@@ -509,11 +569,12 @@ static int SpawnHUD(pid_t *outPID) {
         [self fetchOffsetsThenStart];
         return;
     }
-    // Server-side kill switch: maintenance=true 时拒绝启动绘制。
-    NSNumber *maintenance = SDAuthClient.cachedSettings[@"maintenance"];
-    if ([maintenance isKindOfClass:NSNumber.class] && maintenance.boolValue) {
-        self.statusOverride = @"服务器维护中，请稍后再试";
+    // 运维闸门：维护 / 熔断 / 强制更新 / 低于 min_build，统一由服务端下发决定。
+    NSString *blocking = [[EDGv4AppState sharedState] blockingReason];
+    if (blocking.length) {
+        self.statusOverride = blocking;
         [self refreshStatus];
+        [self presentBlockingAlert:blocking];
         return;
     }
     if (![[DOEnvironmentManager sharedManager] refreshJailbreakState]) {
