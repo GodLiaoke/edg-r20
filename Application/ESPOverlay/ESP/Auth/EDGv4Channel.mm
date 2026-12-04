@@ -18,6 +18,32 @@
 
 #include <string.h>
 
+// ---------------------------------------------------------------------------
+//  GCM 的四个入口在 CommonCrypto 里是"导出但未公开"的：
+//  符号真实存在于 libcommonCrypto.dylib（CCCryptorGCMAddIV / AddAAD /
+//  Encrypt / Decrypt / Final），但 Xcode SDK 的 CommonCryptorSPI.h 不随
+//  公开 SDK 发布。这里自己声明，运行时按名绑定即可，不需要私有头。
+//  kCCModeGCM 的枚举值同样是私有常量，值为 11。
+// ---------------------------------------------------------------------------
+#ifndef kCCModeGCM
+#define kCCModeGCM ((CCMode)11)
+#endif
+
+extern "C" {
+CCCryptorStatus CCCryptorGCMAddIV(CCCryptorRef cryptorRef,
+                                  const void *iv, size_t ivLen);
+CCCryptorStatus CCCryptorGCMAddAAD(CCCryptorRef cryptorRef,
+                                   const void *aData, size_t aDataLen);
+CCCryptorStatus CCCryptorGCMEncrypt(CCCryptorRef cryptorRef,
+                                    const void *dataIn, size_t dataInLength,
+                                    void *dataOut);
+CCCryptorStatus CCCryptorGCMDecrypt(CCCryptorRef cryptorRef,
+                                    const void *dataIn, size_t dataInLength,
+                                    void *dataOut);
+CCCryptorStatus CCCryptorGCMFinal(CCCryptorRef cryptorRef,
+                                  void *tagOut, size_t *tagLength);
+}
+
 // 主密钥：文档 §0 速查表里的 api_key（不是 apps.secret）。
 static NSString *const kEDGv4MasterHex =
     @"ef60b1af85040f5c403ad712b1f2a1816b01c1461647b0f676b0f32cb5d1c2d9";
@@ -35,7 +61,7 @@ static NSData *EDGHexToData(NSString *hex) {
     const char *c = hex.UTF8String;
     NSUInteger n = hex.length / 2;
     NSMutableData *out = [NSMutableData dataWithLength:n];
-    uint8_t *p = out.mutableBytes;
+    uint8_t *p = (uint8_t *)out.mutableBytes;
     for (NSUInteger i = 0; i < n; i++) {
         unsigned v = 0;
         sscanf(c + i * 2, "%2x", &v);
@@ -45,7 +71,7 @@ static NSData *EDGHexToData(NSString *hex) {
 }
 
 static NSString *EDGDataToHex(NSData *data) {
-    const uint8_t *p = data.bytes;
+    const uint8_t *p = (const uint8_t *)data.bytes;
     NSMutableString *s = [NSMutableString stringWithCapacity:data.length * 2];
     for (NSUInteger i = 0; i < data.length; i++) {
         [s appendFormat:@"%02x", p[i]];
@@ -99,10 +125,9 @@ static NSData *EDGAESGCMSeal(NSData *key, NSData *iv, NSData *aad, NSData *plain
     }
 
     NSMutableData *ct = [NSMutableData dataWithLength:plain.length];
-    size_t moved = 0;
     if (st == kCCSuccess) {
         st = CCCryptorGCMEncrypt(cryptor, plain.bytes, plain.length,
-                                 ct.mutableBytes, &moved);
+                                 (void *)ct.mutableBytes);
     }
 
     uint8_t tag[kTagLen] = {0};
@@ -118,7 +143,6 @@ static NSData *EDGAESGCMSeal(NSData *key, NSData *iv, NSData *aad, NSData *plain
         return nil;
     }
 
-    ct.length = moved;
     [ct appendBytes:tag length:tagLen];   // 密文 || tag
     return ct;
 }
@@ -142,13 +166,11 @@ static NSData *EDGAESGCMOpen(NSData *key, NSData *iv, NSData *aad,
     }
 
     NSMutableData *plain = [NSMutableData dataWithLength:ct.length];
-    size_t moved = 0;
     if (st == kCCSuccess) {
         st = CCCryptorGCMDecrypt(cryptor, ct.bytes, ct.length,
-                                 plain.mutableBytes, &moved);
+                                 (void *)plain.mutableBytes);
     }
 
-    // 解密分支需要把期望 tag 交给 Final 校验
     uint8_t gotTag[kTagLen] = {0};
     size_t gotLen = sizeof(gotTag);
     if (st == kCCSuccess) {
@@ -167,7 +189,6 @@ static NSData *EDGAESGCMOpen(NSData *key, NSData *iv, NSData *aad,
         return nil;
     }
 
-    plain.length = moved;
     return plain;
 }
 
