@@ -266,6 +266,8 @@ static int SpawnHUD(pid_t *outPID) {
 - (void)fetchOffsetsThenStart;
 @end
 
+static NSTimer *sInProcessTimer = nil;
+
 @implementation LauncherViewController
 - (void)loadView {
     self.page = [[DOSakuraView alloc] initWithPage:DOSakuraPageOverlay];
@@ -645,9 +647,77 @@ static int SpawnHUD(pid_t *outPID) {
     [self refreshStatus];
 }
 
+
+#pragma mark - 免越狱：本进程渲染
+
+- (void)beginInProcessRender {
+    self.statusOverride = nil;
+    [self.page setStatus:@"正在建立宿主图层…" error:NO];
+
+    dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+        const BOOL memReady = DSMemoryActivate();
+        NSString *why = memReady ? nil : @"内核读写通道未就绪";
+
+        BOOL attached = NO;
+        if (memReady) {
+            attached = DSTargetAttach("DeltaForceClient");
+            if (!attached) why = @"未找到 DeltaForceClient（请先启动游戏）";
+        }
+
+        __block BOOL hostReady = NO;
+        if (attached) {
+            dispatch_sync(dispatch_get_main_queue(), ^{
+                hostReady = jfHostPrepare();
+            });
+            if (!hostReady) why = @"宿主图层建立失败";
+        }
+
+        dispatch_async(dispatch_get_main_queue(), ^{
+            self.launchPending = NO;
+            if (!memReady || !attached || !hostReady) {
+                self.statusOverride = why ?: @"启动失败";
+                [self refreshStatus];
+                return;
+            }
+            self.statusOverride = nil;
+            [self.page setStatus:@"绘制已启动" error:NO];
+            [self startInProcessDrawLoop];
+            [self refreshStatus];
+        });
+    });
+}
+
+- (void)startInProcessDrawLoop {
+    if (sInProcessTimer) return;
+    __weak LauncherViewController *weakSelf = self;
+    sInProcessTimer = [NSTimer scheduledTimerWithTimeInterval:1.0 / 15.0
+                                                      repeats:YES
+                                                        block:^(NSTimer *t) {
+        LauncherViewController *me = weakSelf;
+        if (!me) { [t invalidate]; sInProcessTimer = nil; return; }
+        if (!jfHostReady()) { [t invalidate]; sInProcessTimer = nil; return; }
+        [[ReadGame shareInstance] DrawGame];
+    }];
+}
+
+- (void)stopInProcessRender {
+    [sInProcessTimer invalidate];
+    sInProcessTimer = nil;
+    jfHostClearOnce();
+    DSTargetReset();
+}
+
 - (void)spawnHUDRuntime {
     if (!self.launchPending || self.launchPID > 1) return;
     ResetRuntimeStates();
+
+    // 免越狱模式下 posix_spawn 会被沙盒拒绝。这时不 fork，
+    // 直接在本进程里建 SpringBoard 托管的图层来画。
+    if (geteuid() != 0) {
+        [self beginInProcessRender];
+        return;
+    }
+
     pid_t child = -1;
     const int result = SpawnHUD(&child);
     if (result != 0) {
@@ -665,6 +735,7 @@ static int SpawnHUD(pid_t *outPID) {
 }
 
 - (void)stopPressed {
+    [self stopInProcessRender];
     const pid_t persistentPID = RuntimePID();
     self.launchPending = NO;
     self.launchPID = persistentPID;
